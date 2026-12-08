@@ -12,15 +12,16 @@ A turn-based strategy game about the Iberian Peninsula and the Mediterranean aft
 
 ### What it is
 
-You lead one people through eight centuries of history: the end of the Western Roman Empire, the Germanic kingdoms, the Umayyad conquest of 711 and the rise of the Christian kingdoms. Grow cities, research technologies, raise armies, make war and peace, and watch region names change over time: Lusitânia becomes Portucale and then Portugal, and Baetica becomes Al-Andalus. The game text is in European Portuguese.
+You lead one people through eight centuries of history: the end of the Western Roman Empire, the Germanic kingdoms, the Umayyad conquest of 711 and the rise of the Christian kingdoms. Grow cities, research technologies, raise armies, make war and peace, and watch region names change over time: Lusitânia becomes Portucale and then Portugal, and Baetica becomes Al-Andalus. The game is in English and European Portuguese: switch with the **EN/PT** button at the top or on the start screen.
 
 ### Play now
 
 - **On GitHub Pages** (solo only), if it's enabled for this repository: `https://reguengos.github.io/lusitania/`
 - **Locally:** download `index.html` and open it in any modern browser.
-- **On claude.ai:** the published artifact supports online games too (see below).
 
 ### Game modes
+
+> **Note:** we are still working on the online version. It may not work as expected yet.
 
 | Mode | How it works | Where it works |
 |---|---|---|
@@ -88,15 +89,16 @@ node .claude/skills/lusitania-game/scripts/net-test.js index.html        # two o
 
 ### O que é
 
-Conduzes um povo ao longo de oito séculos de história: o fim do Império Romano do Ocidente, os reinos germânicos, a conquista omíada de 711 e o nascimento dos reinos cristãos. Faz crescer cidades, investiga tecnologias, levanta exércitos, faz a guerra e a paz, e vê os nomes das regiões mudarem com o tempo: a Lusitânia passa a Portucale e depois a Portugal, e a Bética passa a Al-Andalus. O jogo está em português europeu.
+Conduzes um povo ao longo de oito séculos de história: o fim do Império Romano do Ocidente, os reinos germânicos, a conquista omíada de 711 e o nascimento dos reinos cristãos. Faz crescer cidades, investiga tecnologias, levanta exércitos, faz a guerra e a paz, e vê os nomes das regiões mudarem com o tempo: a Lusitânia passa a Portucale e depois a Portugal, e a Bética passa a Al-Andalus. O jogo está em português europeu e em inglês: muda de língua com o botão **EN/PT** no topo ou no ecrã inicial.
 
 ### Jogar já
 
 - **No GitHub Pages** (só modo sozinho), se estiver ativo neste repositório: `https://reguengos.github.io/lusitania/`
 - **No computador:** descarrega o `index.html` e abre-o em qualquer navegador moderno.
-- **No claude.ai:** a página publicada também permite jogos online (ver abaixo).
 
 ### Modos de jogo
+
+> **Nota:** ainda estamos a trabalhar na versão online. Pode ainda não funcionar como esperado.
 
 | Modo | Como funciona | Onde funciona |
 |---|---|---|

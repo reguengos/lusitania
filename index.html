@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lusitania</title>
-<meta name="claude:search" content="Lusitania is a turn-based strategy game in the style of Civilization, set on a hex map of the Iberian Peninsula, Gaul, Italy, Greece, the Balkans and North Africa from 409 AD. Players lead Lusitanians (who become Portugal), Suebi, Visigoths, Vandals, Romans, Franks, Moors or Ostrogoths: found cities, research techs, build armies and conquer romanized cities, through historical events up to the Reconquista. Painted terrain map in a Pompeian-red frame, text in Portuguese.">
+<meta name="claude:search" content="Lusitania is a turn-based strategy game in the style of Civilization, set on a hex map of the Iberian Peninsula, Gaul, Italy, Greece, the Balkans and North Africa from 409 AD. Players lead Lusitanians (who become Portugal), Suebi, Visigoths, Vandals, Romans, Franks, Moors or Ostrogoths: found cities, research techs, build armies and conquer romanized cities, through historical events up to the Reconquista. Painted terrain map in a Pompeian-red frame, text in English or Portuguese.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -127,6 +127,9 @@ header .brand{font-size:18px}
 #start .pan{grid-row:2;border-right:0;border-top:4px solid var(--red)}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+html[lang=en] [data-l=pt],html[lang=pt] [data-l=en]{display:none!important}
+.lng{position:absolute;right:16px;top:14px;background:#6e1f17;border:1px solid #c45a49;border-radius:6px;padding:6px 12px;min-height:38px}
+.sband{position:relative}
 </style>
 </head>
 <body>
@@ -140,48 +143,62 @@ header .brand{font-size:18px}
   <span class="stat" id="hRel" hidden></span>
   <span class="stat" id="hNet" hidden></span>
   <span class="sp"></span>
-  <button class="hb" data-a="reveal" id="revB" title="Tecla M">Revelar mapa</button>
-  <button class="hb" data-a="tech">Tecnologia</button>
-  <button class="hb" data-a="diplo">Diplomacia</button>
-  <button class="hb" data-a="help">Ajuda</button>
+  <button class="hb" data-a="reveal" id="revB" title="M">Revelar mapa</button>
+  <button class="hb" data-a="tech"><span data-l="pt">Tecnologia</span><span data-l="en">Technology</span></button>
+  <button class="hb" data-a="diplo"><span data-l="pt">Diplomacia</span><span data-l="en">Diplomacy</span></button>
+  <button class="hb" data-a="help"><span data-l="pt">Ajuda</span><span data-l="en">Help</span></button>
   <button class="hb" data-a="menu">Menu</button>
+  <button class="hb" data-a="lang" title="English / Português"><span data-l="pt">EN</span><span data-l="en">PT</span></button>
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
-  <div id="zoom"><button data-a="zin" aria-label="Aproximar">+</button><button data-a="zout" aria-label="Afastar">−</button><button data-a="home" aria-label="Centrar na capital" style="font-size:15px">⌂</button></div>
+  <div id="zoom"><button data-a="zin" id="zinB" aria-label="Aproximar">+</button><button data-a="zout" id="zoutB" aria-label="Afastar">−</button><button data-a="home" id="homeB" aria-label="Centrar na capital" style="font-size:15px">⌂</button></div>
   <div id="hint"></div>
   <div id="adv"></div>
   <div id="toast"></div>
-  <button id="endT" data-a="end">Terminar turno<small id="endS"></small></button>
+  <button id="endT" data-a="end"><span data-l="pt">Terminar turno</span><span data-l="en">End turn</span><small id="endS"></small></button>
 </main>
 <aside id="side"></aside>
 </div>
 
-<div id="modal" hidden><div class="card"><button class="x" data-a="close" aria-label="Fechar">✕</button><div id="mb"></div></div></div>
+<div id="modal" hidden><div class="card"><button class="x" id="closeB" data-a="close" aria-label="Fechar">✕</button><div id="mb"></div></div></div>
 
 <div id="start">
  <div class="pan">
   <div class="sband">
+   <button class="lng" data-a="lang"><span data-l="pt">English</span><span data-l="en">Português</span></button>
    <h1>Lusitania</h1>
-   <p>Da Hispânia romana aos reinos da Reconquista. Ano 409 d.C.: o Império do Ocidente vacila, os povos germânicos atravessam os Pirenéus e o Norte de África espera a sua vez. Escolhe um povo e governa-o até 1143, ou para sempre, numa Idade das Trevas sem fim.</p>
+   <p data-l="pt">Da Hispânia romana aos reinos da Reconquista. Ano 409 d.C.: o Império do Ocidente vacila, os povos germânicos atravessam os Pirenéus e o Norte de África espera a sua vez. Escolhe um povo e governa-o até 1143, ou para sempre, numa Idade das Trevas sem fim.</p>
+   <p data-l="en">From Roman Hispania to the kingdoms of the Reconquista. The year is 409 AD: the Western Empire is faltering, the Germanic peoples are crossing the Pyrenees and North Africa awaits its turn. Choose a people and rule it until 1143, or forever, in an endless Dark Age.</p>
   </div>
   <div class="sbody">
-   <h2>Modo de jogo</h2>
+   <h2><span data-l="pt">Modo de jogo</span><span data-l="en">Game mode</span></h2>
    <div class="srow" id="modes" style="margin-top:6px;margin-bottom:14px"></div>
-   <h2>Escolhe o teu povo</h2>
+   <h2><span data-l="pt">Escolhe o teu povo</span><span data-l="en">Choose your people</span></h2>
    <div class="picks" id="picks"></div>
-   <h3 style="margin-top:16px">Dificuldade</h3><div class="srow" id="diffs" style="margin-top:6px"></div>
-   <h3 style="margin-top:12px">Duração</h3><div class="srow" id="durs" style="margin-top:6px"></div>
-   <h3 style="margin-top:12px">Mapa</h3><div class="srow" id="maps" style="margin-top:6px"></div>
-   <div class="srow" id="solo"><button class="btn r" id="goBtn" data-a="start">Começar</button><button class="btn q" id="contBtn" data-a="cont" hidden>Continuar jogo guardado</button></div>
+   <h3 style="margin-top:16px"><span data-l="pt">Dificuldade</span><span data-l="en">Difficulty</span></h3><div class="srow" id="diffs" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px"><span data-l="pt">Duração</span><span data-l="en">Duration</span></h3><div class="srow" id="durs" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px"><span data-l="pt">Mapa</span><span data-l="en">Map</span></h3><div class="srow" id="maps" style="margin-top:6px"></div>
+   <div class="srow" id="solo"><button class="btn r" id="goBtn" data-a="start">Começar</button><button class="btn q" id="contBtn" data-a="cont" hidden><span data-l="pt">Continuar jogo guardado</span><span data-l="en">Continue saved game</span></button></div>
    <div id="onl" hidden>
-    <h3 style="margin-top:18px">Jogo online, à vez</h3>
-    <p class="sub">Escolhe o povo e as opções acima, cria o jogo e diz aos outros jogadores para abrirem esta página e entrarem. Cada um joga o seu turno quando puder; quando todos terminam, o computador joga os outros povos e começa o ano seguinte. Para gravar turnos é preciso acesso de edição a esta página.</p>
+    <h3 style="margin-top:18px"><span data-l="pt">Jogo online, à vez</span><span data-l="en">Online game, taking turns</span></h3>
+    <p class="sub"><b data-l="pt">Nota: ainda estamos a trabalhar na versão online; pode não funcionar como esperado.</b><b data-l="en">Note: we are still working on the online version; it may not work as expected.</b></p>
+    <p class="sub" data-l="pt">Escolhe o povo e as opções acima, cria o jogo e diz aos outros jogadores para abrirem esta página e entrarem. Cada um joga o seu turno quando puder; quando todos terminam, o computador joga os outros povos e começa o ano seguinte. Para gravar turnos é preciso acesso de edição a esta página.</p>
+    <p class="sub" data-l="en">Choose your people and the options above, create the game and tell the other players to open this page and join. Each plays their turn when they can; when everyone has finished, the computer plays the other peoples and the next year begins. Saving turns needs edit access to this page.</p>
     <div class="srow" style="align-items:center;margin-top:8px"><input id="nname" maxlength="24" placeholder="O teu nome" aria-label="O teu nome"><button class="btn" id="ncBtn" data-a="ncreate">Criar jogo online</button></div>
     <div id="online"></div>
    </div>
-   <h3>Como se joga</h3>
-   <ul class="how">
+   <h3><span data-l="pt">Como se joga</span><span data-l="en">How to play</span></h3>
+   <ul class="how" data-l="en">
+    <li>Click a unit to select it, then click a destination to move it. Moving onto an enemy attacks it: every attack costs both sides health, and the map shows the expected damage before you attack.</li>
+    <li>Settlers found cities (B key). Cities grow with food, build units and buildings, and produce gold and science.</li>
+    <li>Independent romanized cities are everywhere: conquer them to grow.</li>
+    <li>Islands: the Canaries, Malta, Cyprus, the Balearics and the British Isles are reached along the coast with Navigation; the Azores and Madeira lie in the open sea and need Cartography.</li>
+    <li>Victory: control 40% of all cities (at least 15), or have the highest score in 1143. In the endless Dark Age there is no end date: collect 12 sacred relics or conquer the map.</li>
+    <li>The Holy See, in Rome, blesses Christian peoples at peace with it and excommunicates anyone who attacks it.</li>
+    <li>Keys: Enter ends the turn, Space skips a unit, F fortifies, arrows move the map.</li>
+   </ul>
+   <ul class="how" data-l="pt">
     <li>Clica numa unidade para a selecionar e depois no destino para a mover. Mover contra um inimigo é atacar: cada ataque tira vida aos dois lados e o mapa mostra o dano previsto antes de atacares.</li>
     <li>Colonos fundam cidades (tecla B). As cidades crescem com comida, produzem unidades e edifícios e geram ouro e ciência.</li>
     <li>As cidades romanizadas independentes estão em toda a parte: conquista-as para crescer.</li>
@@ -190,7 +207,25 @@ header .brand{font-size:18px}
     <li>A Santa Sé, em Roma, abençoa os povos cristãos em paz com ela e excomunga quem a ataca.</li>
     <li>Teclas: Enter termina o turno, Espaço salta a unidade, F fortifica, setas movem o mapa.</li>
    </ul>
-   <div class="hist">
+   <div class="hist" data-l="en">
+    <h3>The peninsula after Rome</h3>
+    <p>Under Roman rule (from 218 BC), the local population was gradually absorbed into Hispania. After the fall of Rome came Germanic peoples and, later, Muslims, who mixed with or ruled over an Iberian population that was already romanized.</p>
+    <h3>Under Roman rule (from 218 BC)</h3>
+    <ul>
+     <li><b>A romanized local population:</b> Iberians, Celts, Celtiberians, Lusitanians and other peoples adopted Roman culture after resisting it, as the Lusitanians did under Viriathus.</li>
+     <li><b>A changing society:</b> the land was divided into provinces such as Lusitania, Tarraconensis and Baetica. Cities, roads and bridges were built, and Latin became the common language.</li>
+     <li><b>Roman settlers:</b> colonists, soldiers, merchants and officials from Rome settled in the peninsula and mixed with the local people.</li>
+    </ul>
+    <h3>After Rome (from the 5th century AD)</h3>
+    <ul>
+     <li><b>Germanic peoples ("barbarians"):</b> as the Roman Empire weakened, the Suebi, Visigoths, Vandals and Alans arrived.</li>
+     <li><b>The Suebic and Visigothic kingdoms:</b> the Suebi founded a kingdom in the northwest and the Visigoths came to rule most of the peninsula. Most people kept speaking Vulgar Latin and keeping Roman and Christian customs, while a Germanic elite governed.</li>
+     <li><b>Muslim peoples (from 711):</b> groups from North Africa (Moors, Arabs and Berbers) held much of the peninsula for centuries. They shaped its farming, cities, language and culture, living alongside Christian and Jewish communities.</li>
+     <li><b>The Christian kingdoms of the Reconquista:</b> in the north, Christian kingdoms arose, among them León, Castile, Navarre, Aragon and, later, Portugal, and pushed south over several centuries.</li>
+    </ul>
+    <p class="sub">In the game: the West falls in 476, Justinian retakes Africa in 533, Leovigild marches on the Suebi in 585, the Umayyads cross the strait in 711, Asturias rises in 722 and Navarre in 824, the Anglo-Saxons land in Britain in 449, Pepin gives the Pope the lands of Ravenna in 756, Charlemagne is crowned in Rome in 800, the County of Portugal is born in 868 and the Kingdom of Portugal in 1139. Region names on the map change over time.</p>
+   </div>
+   <div class="hist" data-l="pt">
     <h3>A península depois de Roma</h3>
     <p>Durante o domínio romano (a partir de 218 a.C.), a população local foi progressivamente integrada na Hispânia; após a queda de Roma, chegaram povos germânicos e, mais tarde, muçulmanos, que se misturaram ou governaram sobre a população ibérica já romanizada.</p>
     <h3>Durante o domínio romano (a partir de 218 a.C.)</h3>
@@ -245,7 +280,13 @@ const NG=[];for(let i=0;i<900;i++)NG.push(srnd());
 function noise(c,r){const x=c/4,y=r/4,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,g=(a,b)=>NG[(b%30)*30+(a%30)],sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return(g(x0,y0)*(1-sx)+g(x0+1,y0)*sx)*(1-sy)+(g(x0,y0+1)*(1-sx)+g(x0+1,y0+1)*sx)*sy}
 
 const DEEP=0,COAST=1,GRASS=2,PLAINS=3,FOREST=4,HILLS=5,MOUNT=6,DESERT=7;
+let LANG='pt';try{const l=localStorage.getItem('lusitania-lang');LANG=l==='en'||l==='pt'?l:(typeof navigator!=='undefined'&&navigator.language&&!/^pt/i.test(navigator.language))?'en':'pt'}catch(e){}
+const L=(pt,en)=>LANG==='en'?en:pt;
+const bi=(o,k,en)=>{const pt=o[k];Object.defineProperty(o,k,{get:()=>LANG==='en'?en:pt,enumerable:true,configurable:true})};
+function both(fn){const o=LANG;try{LANG='pt';const pt=fn();LANG='en';const en=fn();return{pt,en}}finally{LANG=o}}
+const tx=m=>m==null?'':typeof m==='string'?m:(m[LANG]||m.pt||'');
 const TERN=['Mar alto','Águas costeiras','Prado','Planície','Floresta','Colinas','Montanha','Deserto'];
+['Open sea','Coastal waters','Grassland','Plains','Forest','Hills','Mountains','Desert'].forEach((e,i)=>bi(TERN,i,e));
 const YLD=[[0,0,0],[1,0,2],[2,0,1],[1,1,1],[1,2,0],[1,2,0],[0,1,0],[0,1,0]];
 const MOVC=[99,1,1,1,2,2,3,1];
 const DEFM=[1,.6,1,1,1.25,1.5,2,1];
@@ -370,6 +411,38 @@ const TECH=[
  {id:'cartografia',n:'Cartografia',c:110,req:['navegacao'],d:'Atravessar o mar alto (2 de movimento por casa): Açores, Madeira e outras ilhas longe da costa'}
 ];
 const TBY=Object.fromEntries(TECH.map(t=>[t.id,t]));
+/* English text for the data above: the Portuguese stays the source, the getters pick by LANG */
+{
+ const fd={
+  por:['The council of Olisipo','Heirs of Viriathus: +25% defence in their own territory; become the County of Portugal in 868 and the Kingdom of Portugal in 1139.','Lusitanian Guerrillas'],
+  sue:['Hermeric','Mountaineers: +50% defence in hills, forests and mountains.','Suebic Warriors'],
+  vis:['Alaric','Foederati: +25% attack for all units.','Gardingi'],
+  van:['Gunderic','Sea raiders: start with Navigation, +1 gold on coastal waters and double plunder.','Raiders'],
+  rwo:['Honorius','Empire in decline: many cities and techs, but −1 gold per city beyond five, and in 476 the distant provinces rebel.','Comitatenses'],
+  reo:['Theodosius II','New Rome: +3 gold in the capital; Justinian sends reinforcements in 533.','Cataphracts'],
+  fra:['Chlodio','Forests of Gaul: +1 production on every worked forest.','Francisca Warriors'],
+  mou:['Moorish kings','Lords of the desert: +1 food on deserts; in 711 they become the Umayyads and receive an army.','Berber Jinetes'],
+  ost:['Theodoric','Conquerors: captured cities keep their population and plunder yields +50%.','Gothic Horsemen'],
+  bri:['Vortigern','Fortified island: +25% defence in coastal cities; in 927 they become the Kingdom of England if they hold Britain.','Archers of Gwent'],
+  sax:['Hengist','Sea warriors: +25% attack from coastal hexes.','Huscarls'],
+  pap:['Pope Innocent I','Vicar of Christ: +3 gold and +3 science in the capital; Christian peoples rarely attack it and whoever does is excommunicated; each relic is worth double points. Becomes the Papal States in 756.','Milites Sancti Petri'],
+  ast:['Pelagius','Reconquista: +25% attack against cities.','Asturian Footmen'],
+  nav:['Íñigo Arista','Mountaineers: +50% defence in hills, forests and mountains.','Navarrese Crossbowmen']
+ };
+ for(const f in fd){const[l,t,u]=fd[f];bi(FD[f],'lead',l);bi(FD[f],'trait',t);bi(FD[f].uu,'n',u)}
+ const ut={colono:'Settlers',milicia:'Militia',arqueiros:'Archers',lanceiros:'Spearmen',cavalaria:'Cavalry',legionarios:'Legionaries',onagro:'Onager',pesada:'Heavy cavalry',cavaleiros:'Knights'};
+ for(const k in ut)bi(UT[k],'n',ut[k]);
+ bi(UDESC,'colono','Founds a new city (uses 1 population).');bi(UDESC,'onagro','Double attack against cities.');bi(UDESC,'lanceiros','+50% against cavalry.');
+ const bt={celeiro:['Granary','+1 food; keeps half the food when the city grows'],forja:['Forge','+25% production'],mercado:['Market','+50% gold'],mosteiro:['Monastery','+3 science'],muralhas:['Walls','+60% garrison defence'],aqueduto:['Aqueduct','+2 food; lets the city grow past 8 population'],porto:['Harbour','+1 food per worked coastal hex']};
+ for(const k in bt){bi(BT[k],'n',bt[k][0]);bi(BT[k],'d',bt[k][1])}
+ const te={arqueria:['Archery','Archers'],ferraria:['Ironworking','Spearmen, Forge'],equitacao:['Horseback riding','Cavalry'],cunhagem:['Coinage','Market'],cristianismo:['Christianity','Monastery'],engenharia:['Roman engineering','Walls, Aqueduct, Onager'],navegacao:['Navigation','Cross coastal waters, Harbour'],taticas:['Roman tactics','Legionaries'],estribo:['Stirrup','Heavy cavalry'],irrigacao:['Irrigation (norias)','+1 food on worked plains and deserts'],codigo:['Liber Iudiciorum','+1 gold and +1 science per city'],feudalismo:['Feudalism','Knights'],cartografia:['Cartography','Cross the open sea (2 movement per hex): the Azores, Madeira and other islands far from the coast']};
+ for(const k in te){bi(TBY[k],'n',te[k][0]);bi(TBY[k],'d',te[k][1])}
+}
+const NAME_EN={'Lusitanos':'Lusitanians','Suevos':'Suebi','Visigodos':'Visigoths','Vândalos':'Vandals','Império do Ocidente':'Western Empire','Império do Oriente':'Eastern Empire','Francos':'Franks','Mouros':'Moors','Ostrogodos':'Ostrogoths','Bretões':'Britons','Anglo-Saxões':'Anglo-Saxons','Santa Sé':'Holy See','Cidades romanizadas':'Romanized cities','Reino das Astúrias':'Kingdom of Asturias','Reino de Navarra':'Kingdom of Navarre','Reino de Itália':'Kingdom of Italy','Omíadas':'Umayyads','Condado Portucalense':'County of Portugal','Reino de Portugal':'Kingdom of Portugal','Estados Pontifícios':'Papal States','Império Carolíngio':'Carolingian Empire','Reino de Inglaterra':'Kingdom of England'};
+const trN=s=>LANG==='en'&&NAME_EN[s]||s;
+const RELN_EN=['Relics of Saint Vincent','Arm of Saint James','Holy Chalice','Lignum Crucis','Crown of Thorns','Head of Saint John the Baptist','Blood of Saint Januarius','Cloak of Saint Martin','Finger of Saint Thomas','Relics of Saint Eulalia','Body of Saint Mark','Seamless Robe','Chair of Saint Peter','Bones of Saint Nicholas','Nails of the Cross','Veil of Veronica','Body of Saint Torcato','Relics of Saint Fructuosus','Girdle of the Virgin','Spear of Longinus','Body of Saint Augustine','Relics of Saint Cyprian','Sandals of Christ','Body of Saint Lucy'];
+const relTx=n=>{n=String(n);if(LANG!=='en')return n;const cp=' (cópia venerada)',c=n.endsWith(cp),b=c?n.slice(0,-cp.length):n,i=RELN.indexOf(b);return(i>=0?RELN_EN[i]:b)+(c?' (venerated copy)':'')};
+const LBL_EN={'Lusitânia':'Lusitania','Galiza':'Galicia','Aragão':'Aragon','Cantábria':'Cantabria','Astúrias':'Asturias','Septimânia':'Septimania','Austrásia':'Austrasia','Inglaterra':'England','Escócia':'Scotland','Saxónia':'Saxony','Açores':'Azores','Canárias':'Canary Islands','Egipto':'Egypt','Ifríquia':'Ifriqiya'};
 const SAVEK='lusitania-save-v2';
 
 /* ---------- state ---------- */
@@ -377,7 +450,7 @@ let mode='solo',diff='facil',endless=false,revealOpt=false,G=null,sel=null,hover
 const OCC=new Array(N).fill(null),CAT=new Array(N).fill(null),OWN=new Array(N).fill(null),VIS=new Uint8Array(N);
 const cam={x:0,y:0,z:60};
 const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
-const fname=f=>(G&&G.fac[f]&&G.fac[f].name)||FD[f].n;
+const fname=f=>trN((G&&G.fac[f]&&G.fac[f].name)||FD[f].n);
 const has=(f,t)=>G.fac[f].tech.includes(t);
 const canNav=f=>has(f,'navegacao');
 function ut(u){return utOf(u.own,u.type)}
@@ -390,7 +463,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const isSeen=i=>G.reveal||G.seen[i];
 const isH=f=>!!G&&G.humans.includes(f);
 const relAt=t=>G.relics?G.relics.find(r=>r.t===t):null;
-function log(m,imp){G.ls=(G.ls||0)+1;G.log.unshift({y:G.year,m,s:G.ls});if(G.log.length>80)G.log.length=80;if(imp)G.news.push(m)}
+function log(m,imp){if(typeof m==='function')m=both(m);G.ls=(G.ls||0)+1;G.log.unshift({y:G.year,m,s:G.ls});if(G.log.length>80)G.log.length=80;if(imp)G.news.push(m)}
 
 function nearLand(lon,lat,free,gap=2,maxD=9){let b=-1,bd=1e9;for(const t of T){if(!t.land||t.ter===MOUNT)continue;const d=((t.lon-lon)*KX)**2+(t.lat-lat)**2;if(d>=bd||d>maxD)continue;if(free&&(CAT[t.i]||OCC[t.i]||G.cities.some(c=>hd(c.t,t.i)<gap)))continue;bd=d;b=t.i}return b}
 function mkCity(f,t,name,pop){const c={id:G.uid++,name,own:f,t,pop,food:0,prod:0,build:null,bld:[],cap:false};G.cities.push(c);CAT[t]=c;return c}
@@ -414,9 +487,9 @@ function newGame(pid,humans){
  if(endless)for(let i=0;i<8;i++)spawnRelic();
  updVis();
  for(const h of humans)for(const c of citiesOf(h)){c.build=c.cap?{k:'b',id:'celeiro'}:{k:'u',id:bestUnit(h,'a')};for(const j of ring(c.t,4))G.seenBy[h][j]=1}
- for(const h of humans)log(`${FD[h].lead} assume o governo (${fname(h)}) no ano 409.`);
- log('O Império do Ocidente está em guerra com Visigodos, Suevos e Vândalos.');
- if(endless)log('Idade das Trevas sem fim: há relíquias sagradas espalhadas pelo mapa (losangos dourados). Leva uma unidade até elas.');
+ for(const h of humans)log(()=>L(`${FD[h].lead} assume o governo (${fname(h)}) no ano 409.`,`${FD[h].lead} takes power (${fname(h)}) in the year 409.`));
+ log(()=>L('O Império do Ocidente está em guerra com Visigodos, Suevos e Vândalos.','The Western Empire is at war with the Visigoths, Suebi and Vandals.'));
+ if(endless)log(()=>L('Idade das Trevas sem fim: há relíquias sagradas espalhadas pelo mapa (losangos dourados). Leva uma unidade até elas.','Endless Dark Age: sacred relics are scattered across the map (gold diamonds). Move a unit onto them.'));
  const cap=citiesOf(pid).find(c=>c.cap)||citiesOf(pid)[0];
  cam.z=Math.max(cam.z,90);if(cap)center(cap.t);
  sel=null;nextUnit();
@@ -458,12 +531,12 @@ function spawnRelic(){
 }
 function takeRelic(f,r){
  G.relics.splice(G.relics.indexOf(r),1);const F=G.fac[f];F.rel=(F.rel||0)+1;
- const P=G.player;log(`Relíquia recolhida por ${fname(f)}: ${r.n} (total: ${F.rel}).`,f===P);
- if(f===P)toast(`Relíquia encontrada: ${r.n}! +2 ouro e +1 ciência por turno.`);
+ const P=G.player;log(()=>L(`Relíquia recolhida por ${fname(f)}: ${relTx(r.n)} (total: ${F.rel}).`,`Relic collected by ${fname(f)}: ${relTx(r.n)} (total: ${F.rel}).`),f===P);
+ if(f===P)toast(L(`Relíquia encontrada: ${relTx(r.n)}! +2 ouro e +1 ciência por turno.`,`Relic found: ${relTx(r.n)}! +2 gold and +1 science per turn.`));
 }
 function darkAge(){
  if(G.dark)return;G.dark=true;let n=0;for(let i=0;i<10;i++)if(spawnRelic())n++;
- log(`A Idade das Trevas não acaba. Peregrinos, monges e saqueadores espalham ${n} novas relíquias pelo mapa.`,true);
+ log(()=>L(`A Idade das Trevas não acaba. Peregrinos, monges e saqueadores espalham ${n} novas relíquias pelo mapa.`,`The Dark Age does not end. Pilgrims, monks and raiders scatter ${n} new relics across the map.`),true);
 }
 
 /* ---------- visibility ---------- */
@@ -500,28 +573,29 @@ function odds(u,t){const d=OCC[t];if(!d||!isMil(d))return 1;const{ed,ea}=preview
 function kill(u){const i=G.units.indexOf(u);if(i<0)return;G.units.splice(i,1);if(OCC[u.t]===u)OCC[u.t]=null;if(sel&&sel.k==='u'&&sel.id===u.id)sel=null}
 function moveTo(u,j){if(OCC[u.t]===u)OCC[u.t]=null;u.t=j;OCC[j]=u;u.fort=false;u.moved=true;if(u.own!=='ind'){const r=relAt(j);if(r)takeRelic(u.own,r)}}
 function attack(u,t){
- const d=OCC[t],c=CAT[t],P=G.player,un=ut(u).n;u.mv=0;u.moved=true;u.fort=false;
+ const d=OCC[t],c=CAT[t],P=G.player,un0=ut(u);u.mv=0;u.moved=true;u.fort=false;let un=un0.n;
  if(d&&isMil(d)){
-  const{ed,ea}=preview(u,t),dn=ut(d).n,dd=Math.max(1,Math.round(ed*(.8+R()*.4))),da=Math.max(1,Math.round(ea*(.8+R()*.4)));
+  const{ed,ea}=preview(u,t),dn0=ut(d);let dn=dn0.n;const dd=Math.max(1,Math.round(ed*(.8+R()*.4))),da=Math.max(1,Math.round(ea*(.8+R()*.4)));
   d.hp-=dd;u.hp-=da;if(d.hp<=0&&u.hp<=0)u.hp=1;
   const mine=u.own===P||d.own===P;
-  if(d.hp<=0){kill(d);if(mine)log(`Vitória de ${un} (${fname(u.own)}) sobre ${dn} (${fname(d.own)}).`,d.own===P);if(u.own===P)toast(`${dn} destruído! A tua unidade perdeu ${da} de vida.`);if(c&&c.own!==u.own){capture(c,u.own);moveTo(u,t)}}
-  else if(u.hp<=0){kill(u);if(mine)log(`Derrota de ${un} (${fname(u.own)}) frente a ${dn} (${fname(d.own)}).`);if(u.own===P)toast(`A tua unidade caiu. O inimigo perdeu ${dd} de vida.`)}
-  else{if(u.own===P)toast(`Combate: inimigo −${dd} (fica com ${d.hp}), tu −${da} (ficas com ${u.hp}).`);else if(d.own===P)log(`${un} (${fname(u.own)}) atacou ${dn}: −${dd} de vida.`)}
+  const N2=()=>{un=ut(u).n;dn=ut(d).n};
+  if(d.hp<=0){kill(d);if(mine)log(()=>(N2(),L(`Vitória de ${un} (${fname(u.own)}) sobre ${dn} (${fname(d.own)}).`,`${un} (${fname(u.own)}) defeat ${dn} (${fname(d.own)}).`)),d.own===P);N2();if(u.own===P)toast(L(`${dn} destruído! A tua unidade perdeu ${da} de vida.`,`${dn} destroyed! Your unit lost ${da} health.`));if(c&&c.own!==u.own){capture(c,u.own);moveTo(u,t)}}
+  else if(u.hp<=0){kill(u);if(mine)log(()=>(N2(),L(`Derrota de ${un} (${fname(u.own)}) frente a ${dn} (${fname(d.own)}).`,`${un} (${fname(u.own)}) defeated by ${dn} (${fname(d.own)}).`)));if(u.own===P)toast(L(`A tua unidade caiu. O inimigo perdeu ${dd} de vida.`,`Your unit fell. The enemy lost ${dd} health.`))}
+  else{if(u.own===P)toast(L(`Combate: inimigo −${dd} (fica com ${d.hp}), tu −${da} (ficas com ${u.hp}).`,`Combat: enemy −${dd} (now ${d.hp}), you −${da} (now ${u.hp}).`));else if(d.own===P)log(()=>(N2(),L(`${un} (${fname(u.own)}) atacou ${dn}: −${dd} de vida.`,`${un} (${fname(u.own)}) attacked ${dn}: −${dd} health.`)))}
  }else if(d){
-  const was=d.own;kill(d);if(u.own===P||was===P)log(`${ut(d).n} de ${fname(was)} dispersos por ${un} (${fname(u.own)}).`,was===P);
+  const was=d.own;kill(d);if(u.own===P||was===P)log(()=>L(`${ut(d).n} de ${fname(was)} dispersos por ${ut(u).n} (${fname(u.own)}).`,`${ut(d).n} of the ${fname(was)} scattered by ${ut(u).n} (${fname(u.own)}).`),was===P);
   if(c&&c.own!==u.own)capture(c,u.own);moveTo(u,t);
  }else if(c){capture(c,u.own);moveTo(u,t)}
  checkDeadAll();
 }
 function capture(c,f){
  const old=c.own,P=G.player,wasCap=c.cap;let loot=c.pop*10;
- const Fo=G.fac[old];if(wasCap&&Fo.rel>0){const n=Math.ceil(Fo.rel/2);Fo.rel-=n;G.fac[f].rel=(G.fac[f].rel||0)+n;if(f===P||old===P)log(`${n} relíquia${n>1?'s':''} de ${fname(old)} levada${n>1?'s':''} por ${fname(f)} da capital ${c.name}.`,true)}if(f==='van')loot*=2;if(f==='ost')loot=Math.round(loot*1.5);
+ const Fo=G.fac[old];if(wasCap&&Fo.rel>0){const n=Math.ceil(Fo.rel/2);Fo.rel-=n;G.fac[f].rel=(G.fac[f].rel||0)+n;if(f===P||old===P)log(()=>L(`${n} relíquia${n>1?'s':''} de ${fname(old)} levada${n>1?'s':''} por ${fname(f)} da capital ${c.name}.`,`${n} relic${n>1?'s':''} of the ${fname(old)} taken by the ${fname(f)} from the capital ${c.name}.`),true)}if(f==='van')loot*=2;if(f==='ost')loot=Math.round(loot*1.5);
  G.fac[f].gold+=loot;G.fac[old].gold=Math.max(0,G.fac[old].gold-loot);
  c.own=f;if(f!=='ost')c.pop=Math.max(1,c.pop-1);c.build=null;c.prod=0;c.cap=false;c.food=0;
  if(old==='ind'&&!c.romanized){c.romanized=true}
  borders();
- if(f===P||old===P||G.seen[c.t])log(`${c.name} caiu nas mãos de ${fname(f)}${old==='ind'?'':` (antes de ${fname(old)})`}. Saque: ${loot} ouro.`,f===P||old===P);
+ if(f===P||old===P||G.seen[c.t])log(()=>L(`${c.name} caiu nas mãos de ${fname(f)}${old==='ind'?'':` (antes de ${fname(old)})`}. Saque: ${loot} ouro.`,`${c.name} falls to the ${fname(f)}${old==='ind'?'':` (taken from the ${fname(old)})`}. Plunder: ${loot} gold.`),f===P||old===P);
 }
 function checkDeadAll(){
  for(const f of ALLF){const F=G.fac[f];if(!F.alive||f==='ind')continue;
@@ -529,7 +603,7 @@ function checkDeadAll(){
   if(G.units.some(u=>u.own===f&&u.type==='colono'))continue;
   F.alive=false;for(const u of unitsOf(f))kill(u);
   if(F.rel>0){for(let i=0;i<F.rel;i++)spawnRelic();F.rel=0}
-  log(`Fim de um povo: ${F.name}.`,true);
+  log(()=>L(`Fim de um povo: ${fname(f)}.`,`A people is gone: ${fname(f)}.`),true);
  }
 }
 
@@ -538,14 +612,14 @@ function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.classList.a
 function doOrders(u){
  if(u.go<0||u.mv<=0)return;
  const goal=u.go,p=findPath(u,goal);
- if(!p){u.go=-1;if(u.own===G.player)toast('Destino inacessível.');return}
+ if(!p){u.go=-1;if(u.own===G.player)toast(L('Destino inacessível.','Destination unreachable.'));return}
  while(u.mv>0&&p.length){
   const nx=p[0],occ=OCC[nx],ct=CAT[nx];
   const foe=(occ&&occ.own!==u.own)||(!occ&&ct&&ct.own!==u.own);
   if(foe){
    if(nx===goal){const o=occ?occ.own:ct.own;
-    if(!atWar(u.own,o)){if(u.own===G.player)toast(`Estás em paz com ${fname(o)}. Declara guerra na Diplomacia.`);}
-    else if(!isMil(u)){if(u.own===G.player)toast('Colonos não podem atacar.')}
+    if(!atWar(u.own,o)){if(u.own===G.player)toast(L(`Estás em paz com ${fname(o)}. Declara guerra na Diplomacia.`,`You are at peace with the ${fname(o)}. Declare war in Diplomacy.`));}
+    else if(!isMil(u)){if(u.own===G.player)toast(L('Colonos não podem atacar.','Settlers cannot attack.'))}
     else if(!isH(u.own)&&occ&&isMil(occ)&&odds(u,nx)<.4){u.fort=true;return}
     else attack(u,nx);
    }
@@ -558,11 +632,11 @@ function doOrders(u){
 }
 function siteOk(t,f,gap=2){const x=T[t];if(!x.land||x.ter===MOUNT||CAT[t])return false;if(OWN[t]&&OWN[t]!==f)return false;return !G.cities.some(c=>hd(c.t,t)<=gap)}
 function found(u){
- if(!siteOk(u.t,u.own)){if(u.own===G.player)toast('Demasiado perto de outra cidade ou em território alheio.');return false}
- const F=G.fac[u.own],L=NAMES[u.own]||['Civitas'];let n=L[F.ni%L.length];if(F.ni>=L.length)n='Nova '+n;F.ni++;
+ if(!siteOk(u.t,u.own)){if(u.own===G.player)toast(L('Demasiado perto de outra cidade ou em território alheio.','Too close to another city, or in foreign territory.'));return false}
+ const F=G.fac[u.own],NL=NAMES[u.own]||["Civitas"];let n=NL[F.ni%NL.length];if(F.ni>=NL.length)n='Nova '+n;F.ni++;
  if(G.cities.some(c=>c.name===n))n=n+' '+(F.ni+1);
  const t=u.t;kill(u);const c=mkCity(u.own,t,n,1);if(isH(u.own))c.build={k:'u',id:bestUnit(u.own,'d')};if(!citiesOf(u.own).some(x=>x.cap))c.cap=true;
- borders();if(u.own===G.player){log(`Fundada a cidade de ${n}.`);sel={k:'c',id:c.id}}
+ borders();if(u.own===G.player){log(()=>L(`Fundada a cidade de ${n}.`,`The city of ${n} is founded.`));sel={k:'c',id:c.id}}
  return true;
 }
 
@@ -571,7 +645,7 @@ function procCity(c){
  const y=cityY(c),f=c.own,F=G.fac[f];
  c.food+=y.f-c.pop*2;const need=foodNeed(c);
  if(c.food>=need){if(c.pop<8||c.bld.includes('aqueduto')){c.pop++;c.food=c.bld.includes('celeiro')?Math.floor(need/2):0}else c.food=need}
- else if(c.food<0){if(c.pop>1){c.pop--;if(f===G.player)log(`${c.name} passa fome e perde população.`)}c.food=0}
+ else if(c.food<0){if(c.pop>1){c.pop--;if(f===G.player)log(()=>L(`${c.name} passa fome e perde população.`,`${c.name} is starving and loses population.`))}c.food=0}
  if(!isH(f)&&(!c.build||!canBuild(c,c.build)))c.build=aiBuild(c);
  if(!c.build&&!isH(f)){F.gold+=Math.floor(y.p/2);}else c.prod+=y.p;
  if(c.build){const cost=buildCost(f,c.build);if(c.prod>=cost&&complete(c))c.prod-=cost}
@@ -579,8 +653,8 @@ function procCity(c){
 }
 function complete(c){
  const b=c.build,f=c.own;
- if(b.k==='u'){if(b.id==='colono'&&c.pop<2)return false;const u=mkUnit(f,b.id,c.t);if(!u)return false;if(b.id==='colono')c.pop--;if(f===G.player){log(`${c.name} treinou ${ut(u).n}.`);}if(!isH(f)||b.id==='colono')c.build=null}
- else{c.bld.push(b.id);if(f===G.player)log(`${c.name} construiu: ${BT[b.id].n}.`);c.build=null}
+ if(b.k==='u'){if(b.id==='colono'&&c.pop<2)return false;const u=mkUnit(f,b.id,c.t);if(!u)return false;if(b.id==='colono')c.pop--;if(f===G.player){log(()=>L(`${c.name} treinou ${ut(u).n}.`,`${c.name} trained ${ut(u).n}.`));}if(!isH(f)||b.id==='colono')c.build=null}
+ else{c.bld.push(b.id);if(f===G.player)log(()=>L(`${c.name} construiu: ${BT[b.id].n}.`,`${c.name} built: ${BT[b.id].n}.`));c.build=null}
  return true;
 }
 function procFaction(f){
@@ -588,8 +662,8 @@ function procFaction(f){
  for(const c of citiesOf(f))procCity(c);
  F.gold-=upkeep(f);
  if(F.rel>0){F.gold+=F.rel*2;F.sci+=F.rel}
- while(F.gold<0){const v=unitsOf(f).filter(u=>isMil(u)&&!CAT[u.t]);const u=v[0]||unitsOf(f).filter(isMil)[0];if(!u){F.gold=0;break}kill(u);F.gold+=5;if(f===G.player)log('Sem ouro para pagar o exército: uma unidade desertou.',true)}
- if(f!=='ind'&&F.res&&F.sci>=techCost(f,F.res)){F.sci-=techCost(f,F.res);F.tech.push(F.res);if(f===G.player)log(`Descoberta: ${TBY[F.res].n}. ${TBY[F.res].d}.`,true);F.res=null}
+ while(F.gold<0){const v=unitsOf(f).filter(u=>isMil(u)&&!CAT[u.t]);const u=v[0]||unitsOf(f).filter(isMil)[0];if(!u){F.gold=0;break}kill(u);F.gold+=5;if(f===G.player)log(()=>L('Sem ouro para pagar o exército: uma unidade desertou.','No gold to pay the army: a unit deserted.'),true)}
+ if(f!=='ind'&&F.res&&F.sci>=techCost(f,F.res)){F.sci-=techCost(f,F.res);F.tech.push(F.res);if(f===G.player){const r=F.res;log(()=>L(`Descoberta: ${TBY[r].n}. ${TBY[r].d}.`,`Discovered: ${TBY[r].n}. ${TBY[r].d}.`),true)}F.res=null}
 }
 function refresh(f){for(const u of unitsOf(f)){if(!u.moved){const c=CAT[u.t];u.hp=Math.min(10,u.hp+(c&&c.own===f?4:2)+(OWN[u.t]===f?1:0)+(u.fort?1:0))}u.moved=false;u.mv=ut(u).m}}
 
@@ -648,25 +722,25 @@ function aiDiplo(f){
  for(const o of ALLF){if(o===f||o==='ind'||!G.fac[o].alive)continue;const k=key(f,o),war=G.war[k]!=null;
   const near=citiesOf(f).some(a=>citiesOf(o).some(b=>hd(a.t,b.t)<=9));
   const pch=o==='pap'&&christian(f)?.25:1;
-  if(!war&&near&&f!=='pap'&&power(f)>power(o)*1.35&&R()<(isH(o)&&G.diff==='facil'?.02:.05)*pch&&G.turn>3){G.war[k]=G.turn;log(`Guerra! ${F.name} contra ${fname(o)}.`,o===G.player);if(o==='pap')excom(f)}
+  if(!war&&near&&f!=='pap'&&power(f)>power(o)*1.35&&R()<(isH(o)&&G.diff==='facil'?.02:.05)*pch&&G.turn>3){G.war[k]=G.turn;log(()=>L(`Guerra! ${fname(f)} contra ${fname(o)}.`,`War! ${fname(f)} against ${fname(o)}.`),o===G.player);if(o==='pap')excom(f)}
   else if(war&&G.turn-G.war[k]>=(f==='pap'?4:8)&&(f==='pap'||power(f)<power(o)*.85)&&R()<.15){
    if(isH(o)){const s=f+'>'+o;if(!G.props.includes(s))G.props.push(s)}
-   else if(R()<.6){delete G.war[k];log(`Paz entre ${F.name} e ${fname(o)}.`)}
+   else if(R()<.6){delete G.war[k];log(()=>L(`Paz entre ${fname(f)} e ${fname(o)}.`,`Peace between ${fname(f)} and ${fname(o)}.`))}
   }}
 }
 const christian=f=>f!=='mou'&&has(f,'cristianismo');
 function excom(f){
  if(f==='pap'||!G.fac.pap.alive)return;const P=G.player;
- log(`O Papa excomunga ${fname(f)} por atacar a Santa Sé.`,true);
+ log(()=>L(`O Papa excomunga ${fname(f)} por atacar a Santa Sé.`,`The Pope excommunicates the ${fname(f)} for attacking the Holy See.`),true);
  for(const o of ALLF){if(o===f||o==='pap'||o==='ind'||isH(o)||!G.fac[o].alive||!christian(o)||atWar(o,f))continue;
-  if(R()<.3){G.war[key(o,f)]=G.turn;log(`Apelo do Papa: guerra de ${fname(o)} contra ${fname(f)}.`,f===P)}}
+  if(R()<.3){G.war[key(o,f)]=G.turn;log(()=>L(`Apelo do Papa: guerra de ${fname(o)} contra ${fname(f)}.`,`The Pope's call: war of the ${fname(o)} against the ${fname(f)}.`),f===P)}}
 }
 function blessing(){
  if(!G.fac.pap.alive||isH('pap'))return;
  const c=ALLF.filter(f=>f!=='pap'&&f!=='ind'&&G.fac[f].alive&&!atWar(f,'pap')&&christian(f)&&f!==G.lastBless);if(!c.length)return;
  const w=f=>(G.fac[f].rel||0)*20+score(f)/10;c.sort((a,b)=>w(b)-w(a));const f=c[0],P=G.player;G.lastBless=f;
  G.fac[f].gold+=50;const cap=citiesOf(f).find(x=>x.cap)||citiesOf(f)[0];if(cap)mkUnit(f,bestUnit(f,'d'),cap.t);
- log(`Bênção papal: o Papa abençoa ${fname(f)}${G.fac[f].rel?', guardião de relíquias,':''} com 50 ouro e uma unidade.`,f===P);
+ log(()=>L(`Bênção papal: o Papa abençoa ${fname(f)}${G.fac[f].rel?', guardião de relíquias,':''} com 50 ouro e uma unidade.`,`Papal blessing: the Pope blesses the ${fname(f)}${G.fac[f].rel?', keepers of relics,':''} with 50 gold and a unit.`),f===P);
 }
 function aiTurn(f){
  const F=G.fac[f];if(!F.alive)return;
@@ -692,19 +766,19 @@ function events(prev,y){
   const cs=citiesOf('rwo');const cap=cs.find(c=>c.cap)||cs[0];
   if(cs.length>4){cs.sort((a,b)=>hd(a.t,cap.t)-hd(b.t,cap.t));for(const c of cs.slice(4)){c.own='ind';c.cap=false;c.build=null;const g=OCC[c.t];if(g&&g.own==='rwo')g.own='ind'}borders()}
   G.fac.rwo.name='Reino de Itália';
-  log('476: Odoacro depõe Rómulo Augústulo. O Império do Ocidente desfaz-se e as províncias distantes declaram-se independentes.',true);
+  log(()=>L('476: Odoacro depõe Rómulo Augústulo. O Império do Ocidente desfaz-se e as províncias distantes declaram-se independentes.','476: Odoacer deposes Romulus Augustulus. The Western Empire breaks up and the distant provinces declare independence.'),true);
  }
  if(hit(533)&&G.fac.reo.alive){
   const F=G.fac.reo;if(!F.tech.includes('taticas'))F.tech.push('taticas');F.gold+=150;
   const carth=G.cities.find(c=>c.name==='Carthago');const cap=citiesOf('reo').find(c=>c.cap)||citiesOf('reo')[0];
   if(carth&&carth.own!=='reo'&&!isH(carth.own)&&!isH('reo')){if(carth.own!=='ind')G.war[key('reo',carth.own)]=G.turn;for(let i=0;i<4;i++)mkUnit('reo',i<2?'legionarios':'cavalaria',carth.t)}
   else if(cap){for(let i=0;i<3;i++)mkUnit('reo',i?'legionarios':'cavalaria',cap.t)}
-  log('533: Justiniano envia Belisário para reconquistar o Ocidente. O Império do Oriente recebe legiões e ouro.',true);
+  log(()=>L('533: Justiniano envia Belisário para reconquistar o Ocidente. O Império do Oriente recebe legiões e ouro.','533: Justinian sends Belisarius to reconquer the West. The Eastern Empire receives legions and gold.'),true);
  }
  if(hit(585)&&G.fac.vis.alive&&G.fac.sue.alive){
   G.war[key('vis','sue')]=G.turn;
   if(!isH('vis')){const s=citiesOf('sue')[0],v=s&&nearestCity(s.t,'vis');if(v)for(let i=0;i<3;i++)mkUnit('vis',bestUnit('vis','a'),v.t)}
-  log('585: Leovigildo, rei dos Visigodos, marcha contra o reino suevo.',true);
+  log(()=>L('585: Leovigildo, rei dos Visigodos, marcha contra o reino suevo.','585: Leovigild, king of the Visigoths, marches against the Suebic kingdom.'),true);
  }
  if(hit(711)){
   const F=G.fac.mou;
@@ -714,38 +788,38 @@ function events(prev,y){
    if(base&&!isH('mou')){for(let i=0;i<6;i++)mkUnit('mou',i<4?'cavalaria':'lanceiros',base.t)}
    const holders=new Set(G.cities.filter(c=>inIberia(c.t)&&c.own!=='mou'&&c.own!=='ind').map(c=>c.own));
    if(!isH('mou'))for(const h of holders)G.war[key('mou',h)]=G.turn;
-   log('711: Tárique atravessa o estreito. Os Mouros tornam-se Omíadas, com irrigação, estribo e um exército de ginetes.',true);
+   log(()=>L('711: Tárique atravessa o estreito. Os Mouros tornam-se Omíadas, com irrigação, estribo e um exército de ginetes.','711: Tariq crosses the strait. The Moors become the Umayyads, with irrigation, the stirrup and an army of jinetes.'),true);
   }
  }
  if(hit(722)&&G.cities.some(c=>c.own==='mou'&&inIberia(c.t))){
-  if(spawnFaction('ast',-5.13,43.35,['lanceiros','lanceiros','arqueiros']))log('722: Pelágio vence em Covadonga. Nasce o Reino das Astúrias, primeiro dos reinos cristãos da Reconquista.',true);
+  if(spawnFaction('ast',-5.13,43.35,['lanceiros','lanceiros','arqueiros']))log(()=>L('722: Pelágio vence em Covadonga. Nasce o Reino das Astúrias, primeiro dos reinos cristãos da Reconquista.','722: Pelagius wins at Covadonga. The Kingdom of Asturias is born, first of the Christian kingdoms of the Reconquista.'),true);
  }
- if(hit(824)){if(spawnFaction('nav',-1.64,42.81,['arqueiros','lanceiros']))log('824: Íñigo Arista funda o Reino de Pamplona, futura Navarra.',true)}
+ if(hit(824)){if(spawnFaction('nav',-1.64,42.81,['arqueiros','lanceiros']))log(()=>L('824: Íñigo Arista funda o Reino de Pamplona, futura Navarra.','824: Íñigo Arista founds the Kingdom of Pamplona, the future Navarre.'),true)}
  if(hit(868)){const F=G.fac.por;
-  if(F.alive){F.name='Condado Portucalense';const t=nearLand(-8.61,41.15,true);if(t>=0&&(!OWN[t]||OWN[t]==='por')){mkCity('por',t,'Portucale',2);mkUnit('por','lanceiros',t);borders()}log('868: Vímara Peres toma Portucale. Os Lusitanos passam a chamar-se Condado Portucalense.',true)}
-  else if(!isH('por')&&spawnFaction('por',-8.61,41.15,['lanceiros','arqueiros'],'Portucale')){F.name='Condado Portucalense';log('868: Vímara Peres toma Portucale. Nasce o Condado Portucalense.',true)}
+  if(F.alive){F.name='Condado Portucalense';const t=nearLand(-8.61,41.15,true);if(t>=0&&(!OWN[t]||OWN[t]==='por')){mkCity('por',t,'Portucale',2);mkUnit('por','lanceiros',t);borders()}log(()=>L('868: Vímara Peres toma Portucale. Os Lusitanos passam a chamar-se Condado Portucalense.','868: Vímara Peres takes Portucale. The Lusitanians become the County of Portugal.'),true)}
+  else if(!isH('por')&&spawnFaction('por',-8.61,41.15,['lanceiros','arqueiros'],'Portucale')){F.name='Condado Portucalense';log(()=>L('868: Vímara Peres toma Portucale. Nasce o Condado Portucalense.','868: Vímara Peres takes Portucale. The County of Portugal is born.'),true)}
  }
- if(hit(1139)&&G.fac.por.alive){const F=G.fac.por;F.name='Reino de Portugal';F.gold+=100;const cap=citiesOf('por').find(c=>c.cap)||citiesOf('por')[0];if(cap)for(let i=0;i<2;i++)mkUnit('por',bestUnit('por','a'),cap.t);log('1139: Batalha de Ourique. Afonso Henriques proclama-se rei: nasce o Reino de Portugal.',true)}
+ if(hit(1139)&&G.fac.por.alive){const F=G.fac.por;F.name='Reino de Portugal';F.gold+=100;const cap=citiesOf('por').find(c=>c.cap)||citiesOf('por')[0];if(cap)for(let i=0;i<2;i++)mkUnit('por',bestUnit('por','a'),cap.t);log(()=>L('1139: Batalha de Ourique. Afonso Henriques proclama-se rei: nasce o Reino de Portugal.','1139: Battle of Ourique. Afonso Henriques proclaims himself king: the Kingdom of Portugal is born.'),true)}
  if(hit(756)&&G.fac.pap.alive){const F=G.fac.pap;F.name='Estados Pontifícios';F.gold+=100;
-  const rav=G.cities.find(c=>c.name==='Ravenna');let extra='';
-  if(rav&&rav.own==='ind'){rav.own='pap';const g=OCC[rav.t];if(g&&g.own==='ind')g.own='pap';borders();extra=' Ravena passa para o Papa.'}
+  const rav=G.cities.find(c=>c.name==='Ravenna');let extra=false;
+  if(rav&&rav.own==='ind'){rav.own='pap';const g=OCC[rav.t];if(g&&g.own==='ind')g.own='pap';borders();extra=true}
   else{const cap=citiesOf('pap').find(c=>c.cap)||citiesOf('pap')[0];if(cap)for(let i=0;i<2;i++)mkUnit('pap',bestUnit('pap','d'),cap.t)}
-  log(`756: Doação de Pepino. Pepino, o Breve, entrega ao Papa as terras do antigo exarcado: nascem os Estados Pontifícios.${extra}`,true)}
+  log(()=>L(`756: Doação de Pepino. Pepino, o Breve, entrega ao Papa as terras do antigo exarcado: nascem os Estados Pontifícios.${extra?' Ravena passa para o Papa.':''}`,`756: Donation of Pepin. Pepin the Short gives the Pope the lands of the former exarchate: the Papal States are born.${extra?' Ravenna passes to the Pope.':''}`),true)}
  if(hit(800)&&G.fac.pap.alive&&G.fac.fra.alive&&!atWar('fra','pap')){const F=G.fac.fra;F.name='Império Carolíngio';F.gold+=100;
-  log('800: No Natal, em Roma, o Papa coroa Carlos Magno imperador. Os Francos tornam-se o Império Carolíngio.',true)}
+  log(()=>L('800: No Natal, em Roma, o Papa coroa Carlos Magno imperador. Os Francos tornam-se o Império Carolíngio.','800: On Christmas Day in Rome, the Pope crowns Charlemagne emperor. The Franks become the Carolingian Empire.'),true)}
  if(hit(1143)&&G.endless)darkAge();
- if(hit(410)&&G.fac.bri.alive)log('410: Honório responde aos Bretões que tratem sozinhos da sua defesa. A Britânia deixa de ser romana.',true);
+ if(hit(410)&&G.fac.bri.alive)log(()=>L('410: Honório responde aos Bretões que tratem sozinhos da sua defesa. A Britânia deixa de ser romana.','410: Honorius tells the Britons to look to their own defence. Britain is no longer Roman.'),true);
  if(hit(449)){
   if(!G.fac.sax.alive)spawnFaction('sax',1.05,51.25,['lanceiros','milicia'],'Cantwaraburh');
   if(G.fac.sax.alive){const t=nearLand(1.05,51.25,true);if(t>=0)for(const k of['lanceiros','lanceiros','cavalaria','colono'])mkUnit('sax',k,t);
    if(G.fac.bri.alive)G.war[key('sax','bri')]=G.turn;
-   log('449: Hengist e Horsa desembarcam em Kent. Os Anglo-Saxões chegam à Britânia.',true)}
+   log(()=>L('449: Hengist e Horsa desembarcam em Kent. Os Anglo-Saxões chegam à Britânia.','449: Hengist and Horsa land in Kent. The Anglo-Saxons arrive in Britain.'),true)}
  }
  if(hit(927)){const inGB=c=>inPoly(T[c.t].lon,T[c.t].lat,GB),nb=G.cities.filter(c=>c.own==='bri'&&inGB(c)).length,ns=G.cities.filter(c=>c.own==='sax'&&inGB(c)).length;
   const f=nb>0&&nb>=ns?'bri':ns>0?'sax':null;
-  if(f){G.fac[f].name='Reino de Inglaterra';G.fac[f].gold+=100;log(`927: Atelstano une os reinos do sul da Britânia. ${f==='bri'?'Os Bretões':'Os Anglo-Saxões'} formam o Reino de Inglaterra.`,true)}}
- if(hit(1065))log('1065: Castela, Leão, Aragão e Navarra disputam o legado cristão do norte.',true);
- if(hit(1139)&&!G.fac.por.alive)log(`1139: Afonso Henriques proclama-se rei de Portugal.${G.endless?'':' Faltam poucos anos para o fim da partida.'}`,true);
+  if(f){G.fac[f].name='Reino de Inglaterra';G.fac[f].gold+=100;log(()=>L(`927: Atelstano une os reinos do sul da Britânia. ${f==='bri'?'Os Bretões':'Os Anglo-Saxões'} formam o Reino de Inglaterra.`,`927: Æthelstan unites the kingdoms of southern Britain. The ${f==='bri'?'Britons':'Anglo-Saxons'} form the Kingdom of England.`),true)}}
+ if(hit(1065))log(()=>L('1065: Castela, Leão, Aragão e Navarra disputam o legado cristão do norte.','1065: Castile, León, Aragon and Navarre contend for the Christian legacy of the north.'),true);
+ if(hit(1139)&&!G.fac.por.alive)log(()=>L(`1139: Afonso Henriques proclama-se rei de Portugal.${G.endless?'':' Faltam poucos anos para o fim da partida.'}`,`1139: Afonso Henriques proclaims himself king of Portugal.${G.endless?'':' Only a few years remain in the game.'}`),true);
 }
 
 /* ---------- end turn ---------- */
@@ -754,7 +828,7 @@ const RELWIN=12;
 function checkEnd(){
  if(G.over)return;
  const hs=G.humans.filter(f=>G.fac[f].alive);
- G.out=G.out||[];for(const h of G.humans)if(!G.fac[h].alive&&!G.out.includes(h)){G.out.push(h);if(G.humans.length>1)log(`${fname(h)} foi eliminado da partida.`,true)}
+ G.out=G.out||[];for(const h of G.humans)if(!G.fac[h].alive&&!G.out.includes(h)){G.out.push(h);if(G.humans.length>1)log(()=>L(`${fname(h)}: fora da partida.`,`${fname(h)}: out of the game.`),true)}
  if(!hs.length){G.over='lose';return}
  if(G.noWin)return;
  const total=G.cities.length;
@@ -764,7 +838,7 @@ function checkEnd(){
 }
 function endTurn(force){
  if(!G||G.over||busy)return;
- if(NET.on&&!force&&!myTurn()){toast(`Não é a tua vez: espera por ${netName(G.cur)}.`);return}
+ if(NET.on&&!force&&!myTurn()){toast(L(`Não é a tua vez: espera por ${netName(G.cur)}.`,`Not your turn: wait for ${netName(G.cur)}.`));return}
  busy=true;
  const cur=G.cur||G.player;G.lastSeen=G.lastSeen||{};G.lastSeen[cur]=G.ls||0;
  procFaction(cur);
@@ -781,39 +855,39 @@ function endTurn(force){
  }
  borders();updVis();checkEnd();
  busy=false;sel=null;
- if(NET.on){render();netPush().then(ok=>{if(!ok)return;if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else{closeModal();toast(`Turno gravado. Agora é a vez de ${netName(G.cur)}.`);render()}});return}
+ if(NET.on){render();netPush().then(ok=>{if(!ok)return;if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else{closeModal();toast(L(`Turno gravado. Agora é a vez de ${netName(G.cur)}.`,`Turn saved. Now it is ${netName(G.cur)}'s turn.`));render()}});return}
  try{localStorage.setItem(SAVEK,JSON.stringify(ser()))}catch(e){}
  nextUnit();render();
  showNews();
 }
 function myProps(){return G.props.map(s=>String(s).split('>')).filter(([f,o])=>o===G.player&&G.fac[f]&&G.fac[f].alive&&atWar(o,f)).map(([f])=>f)}
-function propsHtml(){const pr=myProps();return pr.length?`<h3 class="cz" style="margin-top:14px">Propostas de paz</h3>`+pr.map(f=>`<div class="row"><span style="align-self:center;flex:1">${esc(fname(f))}${NET.on&&isH(f)?` (${esc(netName(f))})`:''} propõe a paz.</span><button class="btn" data-a="accept" data-v="${f}">Aceitar</button><button class="btn q" data-a="refuse" data-v="${f}">Recusar</button></div>`).join(''):''}
-function techHtml(){return !G.fac[G.player].res&&TECH.some(t=>canRes(G.player,t.id))?`<p class="sub" style="margin-top:12px">Não há nenhuma investigação em curso.</p><div class="row"><button class="btn" data-a="tech">Escolher tecnologia</button></div>`:''}
+function propsHtml(){const pr=myProps();return pr.length?`<h3 class="cz" style="margin-top:14px">${L('Propostas de paz','Peace proposals')}</h3>`+pr.map(f=>`<div class="row"><span style="align-self:center;flex:1">${L('Proposta de paz de','Peace proposal from')} ${esc(fname(f))}${NET.on&&isH(f)?` (${esc(netName(f))})`:''}.</span><button class="btn" data-a="accept" data-v="${f}">${L('Aceitar','Accept')}</button><button class="btn q" data-a="refuse" data-v="${f}">${L('Recusar','Refuse')}</button></div>`).join(''):''}
+function techHtml(){return !G.fac[G.player].res&&TECH.some(t=>canRes(G.player,t.id))?`<p class="sub" style="margin-top:12px">${L('Não há nenhuma investigação em curso.','Nothing is being researched.')}</p><div class="row"><button class="btn" data-a="tech">${L('Escolher tecnologia','Choose technology')}</button></div>`:''}
 function showNews(){
  if(G.over)return endModal();
  let h='';
- if(G.news.length)h+=`<div class="news">${G.news.map(m=>`<p>${esc(m)}</p>`).join('')}</div>`;
+ if(G.news.length)h+=`<div class="news">${G.news.map(m=>`<p>${esc(tx(m))}</p>`).join('')}</div>`;
  G.news=[];h+=propsHtml()+techHtml();
- if(h)modal(`<h2>Ano ${G.year}</h2>${h}`);
+ if(h)modal(`<h2>${L('Ano','Year')} ${G.year}</h2>${h}`);
 }
 function netNews(){
- const since=(G.lastSeen&&G.lastSeen[G.player])||0,L=G.log.filter(l=>(l.s||0)>since).slice(0,16);
- const h=(L.length?`<p class="sub">Desde o teu último turno:</p><div class="news">${L.map(l=>`<p><b>${esc(l.y)}</b> ${esc(l.m)}</p>`).join('')}</div>`:'')+propsHtml()+techHtml();
- G.news=[];modal(`<h2>Ano ${G.year}: é a tua vez</h2>${h||'<p>Boa sorte.</p>'}`);
+ const since=(G.lastSeen&&G.lastSeen[G.player])||0,ls=G.log.filter(l=>(l.s||0)>since).slice(0,16);
+ const h=(ls.length?`<p class="sub">${L('Desde o teu último turno:','Since your last turn:')}</p><div class="news">${ls.map(l=>`<p><b>${esc(l.y)}</b> ${esc(tx(l.m))}</p>`).join('')}</div>`:'')+propsHtml()+techHtml();
+ G.news=[];modal(`<h2>${L(`Ano ${G.year}: é a tua vez`,`Year ${G.year}: your turn`)}</h2>${h||`<p>${L('Boa sorte.','Good luck.')}</p>`}`);
 }
 function endModal(){
  const P=G.player,rank=ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a));
  let k=G.over;if(k==='lose'||!G.fac[P].alive)k='lose';else if((k==='win'||k==='faith')&&G.winner&&G.winner!==P)k='other';else if(k==='time'&&G.winner===P)k='win';
  const W=G.winner?fname(G.winner)+(NET.on&&isH(G.winner)?` (${netName(G.winner)})`:''):'';
- const t={win:'Vitória',lose:'Derrota',time:'Fim dos tempos',faith:'Vitória da fé',other:'Fim da partida'}[k];
- const m={win:`${fname(P)}: o mundo pós-romano é teu.`,lose:`${fname(P)}: o teu povo desapareceu, absorvido pelos vizinhos.`,time:'Chegou o ano de 1143 e outro povo ficou à frente.',faith:`${fname(P)} reuniu ${RELWIN} relíquias sagradas: peregrinos de todo o Mediterrâneo afluem às tuas cidades.`,other:`${W} venceu${G.over==='faith'?` ao reunir ${RELWIN} relíquias`:''}.`}[k];
- const cont=G.over!=='lose'?`<button class="btn" data-a="cont2">Continuar a jogar${G.endless?'':' (Idade das Trevas sem fim)'}</button>`:'';
- modal(`<h2>${t}</h2><p>${esc(m)}</p><div class="scroll"><table><thead><tr><th>Povo</th><th class="n">Cidades</th><th class="n">Relíquias</th><th class="n">Pontuação</th></tr></thead><tbody>${rank.map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].rel||0}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div><div class="row">${cont}<button class="btn r" data-a="new">Novo jogo</button><button class="btn q" data-a="close">Ver o mapa</button></div>${cont?'<p class="sub">Continuar: o jogo segue sem data final e sem novas vitórias; só acaba se o teu povo desaparecer.</p>':''}`);
+ const t=L({win:'Vitória',lose:'Derrota',time:'Fim dos tempos',faith:'Vitória da fé',other:'Fim da partida'},{win:'Victory',lose:'Defeat',time:'The end of time',faith:'Victory of faith',other:'Game over'})[k];
+ const m=L({win:`${fname(P)}: o mundo pós-romano é teu.`,lose:`${fname(P)}: o teu povo desapareceu, absorvido pelos vizinhos.`,time:'Chegou o ano de 1143 e outro povo ficou à frente.',faith:`${fname(P)}: ${RELWIN} relíquias sagradas reunidas. Peregrinos de todo o Mediterrâneo afluem às tuas cidades.`,other:`${W}: vitória${G.over==='faith'?` ao reunir ${RELWIN} relíquias`:''}.`},{win:`${fname(P)}: the post-Roman world is yours.`,lose:`${fname(P)}: your people has vanished, absorbed by its neighbours.`,time:'The year 1143 has come and another people is ahead.',faith:`${fname(P)}: ${RELWIN} sacred relics gathered. Pilgrims from all over the Mediterranean flock to your cities.`,other:`${W}: victory${G.over==='faith'?` by gathering ${RELWIN} relics`:''}.`})[k];
+ const cont=G.over!=='lose'?`<button class="btn" data-a="cont2">${L('Continuar a jogar','Keep playing')}${G.endless?'':L(' (Idade das Trevas sem fim)',' (endless Dark Age)')}</button>`:'';
+ modal(`<h2>${t}</h2><p>${esc(m)}</p><div class="scroll"><table><thead><tr><th>${L('Povo','People')}</th><th class="n">${L('Cidades','Cities')}</th><th class="n">${L('Relíquias','Relics')}</th><th class="n">${L('Pontuação','Score')}</th></tr></thead><tbody>${rank.map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].rel||0}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div><div class="row">${cont}<button class="btn r" data-a="new">${L('Novo jogo','New game')}</button><button class="btn q" data-a="close">${L('Ver o mapa','View the map')}</button></div>${cont?`<p class="sub">${L('Continuar: o jogo segue sem data final e sem novas vitórias; só acaba se o teu povo desaparecer.','Keep playing: the game goes on with no end date and no new victories; it ends only if your people disappears.')}</p>`:''}`);
 }
 function continueGame(){
  if(!G||!G.over||G.over==='lose')return;G.over=null;G.noWin=true;
  if(!G.endless){G.endless=true;darkAge()}
- log('O reino continua para lá da história conhecida.');
+ log(()=>L('O reino continua para lá da história conhecida.','The realm carries on beyond known history.'));
  closeModal();updVis();render();if(NET.on)netPush();
 }
 
@@ -839,54 +913,54 @@ const NET={ok:false,on:false,db:null,uid:null,gid:null,ver:-1,meta:null,games:[]
 const myTurn=()=>!NET.on||(!!G&&G.cur===G.player);
 const netName=f=>{const p=NET.meta&&NET.meta.players&&NET.meta.players[f];return p&&p.name?String(p.name).slice(0,24):fname(f)};
 const netMe=m=>{if(!m||!m.players)return null;for(const f of PLAY){const p=m.players[f];if(p&&p.uid===NET.uid)return f}return null};
-function myName(){let n='';try{n=localStorage.getItem('lusitania-name')||''}catch(e){}return n.trim().slice(0,24)||'Jogador'}
+function myName(){let n='';try{n=localStorage.getItem('lusitania-name')||''}catch(e){}return n.trim().slice(0,24)||L('Jogador','Player')}
 async function netInit(){
  try{
   if(!window.claude||!window.claude.use)return;
   const db=await window.claude.use('db');if(!db)return;
   const user=await window.claude.use('user');const uid=user?await user.id():null;if(!uid)return;
   NET.db=db;NET.uid=uid;NET.ok=true;try{NET.can=user.can?await user.can('data.write'):null}catch(e){}
-  const lt=setTimeout(()=>{if(!NET.loaded){NET.err='Ainda não foi possível ler a lista de jogos.';renderLobby()}},10000);
-  db.collection('games').orderBy('upd','desc').limit(30).onSnapshot(s=>{if(!s.metadata.fromCache){NET.loaded=true;clearTimeout(lt);NET.err=''}NET.games=s.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));renderLobby()},()=>{clearTimeout(lt);NET.err='A lista de jogos online não está disponível.';renderLobby()});
+  const lt=setTimeout(()=>{if(!NET.loaded){NET.err='slow';renderLobby()}},10000);
+  db.collection('games').orderBy('upd','desc').limit(30).onSnapshot(s=>{if(!s.metadata.fromCache){NET.loaded=true;clearTimeout(lt);NET.err=''}NET.games=s.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));renderLobby()},()=>{clearTimeout(lt);NET.err='down';renderLobby()});
   renderLobby();
  }catch(e){}
 }
-function netErr(e){const c=e&&e.code;toast(c==='invalid_argument'?'Sem permissão para gravar: pede ao dono da página acesso de edição.':c==='quota_exceeded'?'O espaço de dados desta página está cheio: apaga jogos antigos.':'Erro de ligação. Tenta outra vez.')}
+function netErr(e){const c=e&&e.code;toast(c==='invalid_argument'?L('Sem permissão para gravar: pede ao dono da página acesso de edição.','No permission to save: ask the page owner for edit access.'):c==='quota_exceeded'?L('O espaço de dados desta página está cheio: apaga jogos antigos.','This page\'s data space is full: delete old games.'):L('Erro de ligação. Tenta outra vez.','Connection error. Try again.'))}
 const gameOf=id=>NET.games.find(x=>x.id===id);
 async function netCreate(){
  if(!NET.ok)return;const id=Date.now().toString(36)+Math.floor(R()*1e6).toString(36),now=Date.now();
- try{await NET.db.doc('games/'+id).set({v:2,status:'lobby',host:NET.uid,hostName:myName(),players:{[pick]:{uid:NET.uid,name:myName()}},opts:{diff,endless,reveal:revealOpt},created:now,upd:now,ver:0,slot:0,nch:0,cur:null,year:409,turn:1,over:null});toast('Jogo criado. Os outros jogadores abrem esta página, escolhem «Online» e entram pela lista.')}catch(e){netErr(e)}
+ try{await NET.db.doc('games/'+id).set({v:2,status:'lobby',host:NET.uid,hostName:myName(),players:{[pick]:{uid:NET.uid,name:myName()}},opts:{diff,endless,reveal:revealOpt},created:now,upd:now,ver:0,slot:0,nch:0,cur:null,year:409,turn:1,over:null});toast(L('Jogo criado. Os outros jogadores abrem esta página, escolhem «Online» e entram pela lista.','Game created. The other players open this page, choose "Online" and join from the list.'))}catch(e){netErr(e)}
 }
 async function netJoin(id){
  const g=gameOf(id);if(!g||g.status!=='lobby')return;const pl=g.players||{},me=netMe(g);
- if(pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid)return toast('Esse povo já foi escolhido por outro jogador.');
+ if(pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid)return toast(L('Esse povo já foi escolhido por outro jogador.','Another player has already chosen that people.'));
  const up={[pick]:{uid:NET.uid,name:myName()}};if(me&&me!==pick)up[me]=null;
  try{await NET.db.doc('games/'+id).update({players:up,upd:Date.now()})}catch(e){netErr(e)}
 }
 async function netLeave(id){const me=netMe(gameOf(id));if(!me)return;try{await NET.db.doc('games/'+id).update({players:{[me]:null},upd:Date.now()})}catch(e){netErr(e)}}
 async function netDel(id){
- if(NET.delPend!==id){NET.delPend=id;toast('Clica outra vez em Apagar para confirmar.');return}NET.delPend=null;
- try{for(let s=0;s<2;s++)for(let k=0;k<12;k++)await NET.db.doc(`games/${id}/st/${s}_${k}`).delete();await NET.db.doc('games/'+id).delete();toast('Jogo apagado.')}catch(e){netErr(e)}
+ if(NET.delPend!==id){NET.delPend=id;toast(L('Clica outra vez em Apagar para confirmar.','Click Delete again to confirm.'));return}NET.delPend=null;
+ try{for(let s=0;s<2;s++)for(let k=0;k<12;k++)await NET.db.doc(`games/${id}/st/${s}_${k}`).delete();await NET.db.doc('games/'+id).delete();toast(L('Jogo apagado.','Game deleted.'))}catch(e){netErr(e)}
 }
 async function netStart(id){
  const g=gameOf(id);if(!g||g.host!==NET.uid||g.status!=='lobby')return;
  const pl=g.players||{},hs=PLAY.filter(f=>pl[f]&&pl[f].uid),me=netMe(g);
- if(!me)return toast('Entra no jogo com um povo antes de começar.');
+ if(!me)return toast(L('Entra no jogo com um povo antes de começar.','Join the game with a people before starting.'));
  const o=g.opts||{};diff=['facil','normal','dificil'].includes(o.diff)?o.diff:'normal';endless=!!o.endless;revealOpt=!!o.reveal;
  NET.gid=id;NET.on=true;NET.host=true;NET.meta=g;NET.ver=0;NET.rev=null;
  newGame(me,hs);
  if(!await netPush()){netClose();startScreen();return}
  netSub(id);begin();netNews();
 }
-function netOpen(id){const g=gameOf(id);if(!g||!netMe(g))return;NET.gid=id;NET.on=true;NET.ver=-1;NET.meta=g;NET.host=g.host===NET.uid;NET.rev=null;G=null;toast('A carregar o jogo…');netSub(id)}
+function netOpen(id){const g=gameOf(id);if(!g||!netMe(g))return;NET.gid=id;NET.on=true;NET.ver=-1;NET.meta=g;NET.host=g.host===NET.uid;NET.rev=null;G=null;toast(L('A carregar o jogo…','Loading the game…'));netSub(id)}
 function netSub(id){
  if(NET.unsub)NET.unsub();
  NET.unsub=NET.db.doc('games/'+id).onSnapshot(s=>{
   if(!NET.on||NET.gid!==id)return;
-  if(!s.exists){toast('Este jogo foi apagado.');netClose();startScreen();return}
+  if(!s.exists){toast(L('Este jogo foi apagado.','This game has been deleted.'));netClose();startScreen();return}
   const m=s.data();NET.meta=m;NET.host=m.host===NET.uid;
   if(m.status==='play'&&(m.ver|0)>NET.ver)netLoad(m);else if(G)render();
- },()=>toast('Perdeu-se a ligação ao jogo. Volta a abrir a página.'));
+ },()=>toast(L('Perdeu-se a ligação ao jogo. Volta a abrir a página.','Lost the connection to the game. Reopen the page.')));
 }
 async function netLoad(m){
  if(NET.loading){NET.pend=m;return}NET.loading=true;
@@ -901,15 +975,15 @@ async function netLoad(m){
   if(first)begin();
   render();
   if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else if(first)closeModal();
-  if(!G.fac[G.player].alive)toast('O teu povo desapareceu: podes continuar a ver a partida.');
- }catch(e){toast('Não foi possível carregar o jogo.')}
+  if(!G.fac[G.player].alive)toast(L('O teu povo desapareceu: podes continuar a ver a partida.','Your people has vanished: you can keep watching the game.'));
+ }catch(e){toast(L('Não foi possível carregar o jogo.','Could not load the game.'))}
  NET.loading=false;if(NET.pend){const p=NET.pend;NET.pend=null;if((p.ver|0)>NET.ver)netLoad(p)}
 }
 async function netPush(){
  const ref=NET.db.doc('games/'+NET.gid);
  try{
   const m=(await ref.get()).data();
-  if(!m||(m.ver|0)!==Math.max(0,NET.ver)){toast('Outro jogador gravou primeiro: a carregar o estado atual.');NET.ver=-1;if(m)netLoad(m);return false}
+  if(!m||(m.ver|0)!==Math.max(0,NET.ver)){toast(L('Outro jogador gravou primeiro: a carregar o estado atual.','Another player saved first: loading the current state.'));NET.ver=-1;if(m)netLoad(m);return false}
   const s=JSON.stringify(ser()),CH=90000,n=Math.ceil(s.length/CH),nv=(m.ver|0)+1,slot=nv%2;
   for(let k=0;k<n;k++)await NET.db.doc(`games/${NET.gid}/st/${slot}_${k}`).set({s:s.slice(k*CH,(k+1)*CH)});
   await ref.update({ver:nv,slot,nch:n,cur:G.cur,year:G.year,turn:G.turn,over:G.over||null,status:'play',upd:Date.now()});
@@ -917,31 +991,32 @@ async function netPush(){
  }catch(e){netErr(e);NET.ver=-1;if(NET.meta)netLoad(NET.meta);return false}
 }
 function netClose(){if(NET.unsub)NET.unsub();NET.unsub=null;NET.on=false;NET.gid=null;NET.ver=-1;NET.meta=null;G=null;sel=null}
-const optTxt=o=>{o=o||{};return [{facil:'Fácil',normal:'Normal',dificil:'Difícil'}[o.diff]||'Normal',o.endless?'Idade das Trevas sem fim':'até 1143',o.reveal?'mapa revelado':'com nevoeiro'].join(' · ')};
+const optTxt=o=>{o=o||{};return [L({facil:'Fácil',normal:'Normal',dificil:'Difícil'},{facil:'Easy',normal:'Normal',dificil:'Hard'})[o.diff]||'Normal',o.endless?L('Idade das Trevas sem fim','endless Dark Age'):L('até 1143','until 1143'),o.reveal?L('mapa revelado','map revealed'):L('com nevoeiro','fog of war')].join(' · ')};
 function renderLobby(){
  const box=$('#onl'),el=$('#online');if(!box||!el)return;
  box.hidden=mode!=='online';$('#solo').hidden=mode!=='solo';
- const nn=$('#nname');if(nn&&!nn.value&&document.activeElement!==nn)nn.value=myName()==='Jogador'?'':myName();
- $('#ncBtn').textContent=`Criar jogo online com ${FD[pick].n}`;$('#ncBtn').disabled=!NET.ok||NET.can===false;
- if(!NET.ok){el.innerHTML='<p class="sub">O jogo online só funciona com esta página aberta no claude.ai, com sessão iniciada. A ligar…</p>';return}
+ const nn=$('#nname');if(nn&&!nn.value&&document.activeElement!==nn)nn.value=myName()===L('Jogador','Player')?'':myName();
+ const pn=trN(FD[pick].n);
+ $('#ncBtn').textContent=L(`Criar jogo online com ${pn}`,`Create online game with ${pn}`);$('#ncBtn').disabled=!NET.ok||NET.can===false;
+ if(!NET.ok){el.innerHTML=`<p class="sub">${L('O modo online ainda está em desenvolvimento e não está disponível aqui. A ligar…','Online mode is still being worked on and is not available here. Connecting…')}</p>`;return}
  let h='';
- if(NET.can===false)h+='<p class="sub">Tens acesso só de leitura a esta página: podes ver os jogos, mas não criar nem jogar. Pede ao dono acesso de edição.</p>';
- if(NET.err)h+=`<p class="sub">${esc(NET.err)}</p>`;
- const L=NET.games.filter(g=>g.status==='lobby'||g.status==='play');
- if(!L.length)h+=NET.loaded?'<p class="sub">Ainda não há jogos. Cria um e diz aos outros jogadores para abrirem esta página.</p>':'<p class="sub">A carregar a lista de jogos…</p>';
- for(const g of L){
+ if(NET.can===false)h+=`<p class="sub">${L('Tens acesso só de leitura a esta página: podes ver os jogos, mas não criar nem jogar. Pede ao dono acesso de edição.','You have read-only access to this page: you can see the games but not create or play them. Ask the owner for edit access.')}</p>`;
+ if(NET.err)h+=`<p class="sub">${NET.err==='slow'?L('Ainda não foi possível ler a lista de jogos.','The game list could not be read yet.'):L('A lista de jogos online não está disponível.','The online game list is not available.')}</p>`;
+ const gl=NET.games.filter(g=>g.status==='lobby'||g.status==='play');
+ if(!gl.length)h+=`<p class="sub">${NET.loaded?L('Ainda não há jogos. Cria um e diz aos outros jogadores para abrirem esta página.','No games yet. Create one and tell the other players to open this page.'):L('A carregar a lista de jogos…','Loading the game list…')}</p>`;
+ for(const g of gl){
   const pl=g.players||{},fs=PLAY.filter(f=>pl[f]&&pl[f].uid),me=netMe(g),host=g.host===NET.uid,taken=pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid,gid=esc(g.id);
-  const chips=fs.map(f=>`<span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(FD[f].n)}: ${esc(String(pl[f].name||'?').slice(0,24))}${g.status==='play'&&g.cur===f&&!g.over?' ◀':''}</span>`).join('');
+  const chips=fs.map(f=>`<span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(trN(FD[f].n))}: ${esc(String(pl[f].name||'?').slice(0,24))}${g.status==='play'&&g.cur===f&&!g.over?' ◀':''}</span>`).join('');
   const cf=PLAY.includes(g.cur)?g.cur:null;
-  const st=g.status==='lobby'?'à espera de jogadores':`ano ${+g.year||409}${g.over?' · terminado':cf?` · vez de ${esc(FD[cf].n)}`:''}`;
+  const st=g.status==='lobby'?L('à espera de jogadores','waiting for players'):`${L('ano','year')} ${+g.year||409}${g.over?L(' · terminado',' · finished'):cf?` · ${L('vez de','turn of')} ${esc(trN(FD[cf].n))}`:''}`;
   let b='';
   if(g.status==='lobby'){
-   if(!me)b+=`<button class="btn" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>Entrar com ${esc(FD[pick].n)}</button>`;
-   else{if(pick!==me)b+=`<button class="btn q" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>Mudar para ${esc(FD[pick].n)}</button>`;b+=`<button class="btn q" data-a="nleave" data-v="${gid}">Sair</button>`}
-   if(host)b+=`<button class="btn r" data-a="nstart" data-v="${gid}" ${me?'':'disabled'}>Começar (${fs.length} jogador${fs.length>1?'es':''})</button>`;
-  }else if(me)b+=`<button class="btn r" data-a="nopen" data-v="${gid}">${g.cur===me&&!g.over?'Jogar: é a tua vez':'Abrir'}</button>`;
-  if(host)b+=`<button class="btn q" data-a="ndel" data-v="${gid}">Apagar</button>`;
-  h+=`<div class="lob"><div><b>Jogo de ${esc(String(g.hostName||'?').slice(0,24))}</b> <span class="sub">· ${st} · ${esc(optTxt(g.opts))}</span></div><div class="lch">${chips||'<span class="sub">sem jogadores</span>'}</div>${b?`<div class="row" style="margin-top:6px">${b}</div>`:''}</div>`;
+   if(!me)b+=`<button class="btn" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>${L('Entrar com','Join with')} ${esc(pn)}</button>`;
+   else{if(pick!==me)b+=`<button class="btn q" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>${L('Mudar para','Switch to')} ${esc(pn)}</button>`;b+=`<button class="btn q" data-a="nleave" data-v="${gid}">${L('Sair','Leave')}</button>`}
+   if(host)b+=`<button class="btn r" data-a="nstart" data-v="${gid}" ${me?'':'disabled'}>${L('Começar','Start')} (${fs.length} ${L('jogador'+(fs.length>1?'es':''),'player'+(fs.length>1?'s':''))})</button>`;
+  }else if(me)b+=`<button class="btn r" data-a="nopen" data-v="${gid}">${g.cur===me&&!g.over?L('Jogar: é a tua vez','Play: your turn'):L('Abrir','Open')}</button>`;
+  if(host)b+=`<button class="btn q" data-a="ndel" data-v="${gid}">${L('Apagar','Delete')}</button>`;
+  h+=`<div class="lob"><div><b>${L('Jogo de','Game of')} ${esc(String(g.hostName||'?').slice(0,24))}</b> <span class="sub">· ${st} · ${esc(optTxt(g.opts))}</span></div><div class="lch">${chips||`<span class="sub">${L('sem jogadores','no players')}</span>`}</div>${b?`<div class="row" style="margin-top:6px">${b}</div>`:''}</div>`;
  }
  el.innerHTML=h;
 }
@@ -1045,7 +1120,7 @@ function drawLabels(z,hs,W,H,pre){
  for(const[lon,lat,names]of LBL){let n=names[0][1];for(const[y,v]of names)if(yr>=y)n=v;
   const x=(lon-LON0)*KX*z-cam.x,y=(LAT1-lat)*z-cam.y;if(x<-200||y<-50||x>W+200||y>H+50)continue;
   if(!pre){const i=tileAt(x,y);if(i<0||!isSeen(i))continue}
-  const port=n==='Portugal'||n==='Portucale'||n==='Lusitânia';
+  const port=n==='Portugal'||n==='Portucale'||n==='Lusitânia';if(LANG==='en'&&LBL_EN[n])n=LBL_EN[n];
   ctx.lineWidth=3;ctx.strokeStyle='rgba(241,230,204,.35)';ctx.strokeText(n,x,y);
   ctx.fillStyle=port?'rgba(20,30,70,.72)':'rgba(40,26,14,.55)';ctx.fillText(n,x,y)}
 }
@@ -1061,34 +1136,34 @@ function nextUnit(cur){const w=waiting().filter(u=>u!==cur);if(w.length){sel={k:
 function renderTop(){
  const P=G.player,F=G.fac[P],inc=income(P);
  $('#hFac').innerHTML=`<i class="sw" style="background:${FD[P].col}"></i>${esc(fname(P))}`;
- $('#hYear').innerHTML=`<b>Ano ${G.year}</b> <small>turno ${G.turn}</small>`;
- $('#hGold').innerHTML=`Ouro <b>${F.gold}</b> <small>${inc.g>=0?'+':''}${inc.g}</small>`;
- $('#hSci').innerHTML=F.res?`${esc(TBY[F.res].n)} <b>${Math.min(F.sci,techCost(P,F.res))}/${techCost(P,F.res)}</b> <small>+${inc.s}</small>`:`Ciência <b>${F.sci}</b> <small>+${inc.s}, sem investigação</small>`;
- const hn=$('#hNet');hn.hidden=!NET.on;if(NET.on)hn.innerHTML=G.over?'Partida terminada':myTurn()?'<b>É a tua vez</b>':`Vez de <b>${esc(netName(G.cur))}</b>`;
+ $('#hYear').innerHTML=`<b>${L('Ano','Year')} ${G.year}</b> <small>${L('turno','turn')} ${G.turn}</small>`;
+ $('#hGold').innerHTML=`${L('Ouro','Gold')} <b>${F.gold}</b> <small>${inc.g>=0?'+':''}${inc.g}</small>`;
+ $('#hSci').innerHTML=F.res?`${esc(TBY[F.res].n)} <b>${Math.min(F.sci,techCost(P,F.res))}/${techCost(P,F.res)}</b> <small>+${inc.s}</small>`:`${L('Ciência','Science')} <b>${F.sci}</b> <small>+${inc.s}${L(', sem investigação',', no research')}</small>`;
+ const hn=$('#hNet');hn.hidden=!NET.on;if(NET.on)hn.innerHTML=G.over?L('Partida terminada','Game over'):myTurn()?`<b>${L('É a tua vez','Your turn')}</b>`:`${L('Vez de','Turn of')} <b>${esc(netName(G.cur))}</b>`;
  $('#endT').classList.toggle('wait',NET.on&&!myTurn());
- const hr=$('#hRel');hr.hidden=!G.endless&&!F.rel;hr.innerHTML=`Relíquias <b>${F.rel||0}</b>${G.endless&&!G.noWin?`<small>/${RELWIN}</small>`:''}`;
- $('#revB').textContent=G.reveal?'Esconder mapa':'Revelar mapa';
- const w=waiting().length;if(NET.on&&!myTurn())$('#endS').textContent='à espera de '+netName(G.cur);else $('#endS').textContent=w?`${w} unidade${w>1?'s':''} à espera`:'todas as ordens dadas';
+ const hr=$('#hRel');hr.hidden=!G.endless&&!F.rel;hr.innerHTML=`${L('Relíquias','Relics')} <b>${F.rel||0}</b>${G.endless&&!G.noWin?`<small>/${RELWIN}</small>`:''}`;
+ $('#revB').textContent=G.reveal?L('Esconder mapa','Hide map'):L('Revelar mapa','Reveal map');
+ const w=waiting().length;if(NET.on&&!myTurn())$('#endS').textContent=L('à espera de ','waiting for ')+netName(G.cur);else $('#endS').textContent=w?L(`${w} unidade${w>1?'s':''} à espera`,`${w} unit${w>1?'s':''} waiting`):L('todas as ordens dadas','all orders given');
 }
 function unitPanel(u){
  const s=ut(u),mine=u.own===G.player,c=CAT[u.t];
- return `<h2>${esc(s.n)}</h2><div class="sub">${esc(fname(u.own))}${u.fort?' · fortificada':''}</div>
- <div class="kv"><span>Ataque</span><span>${s.a}</span><span>Defesa</span><span>${s.d}</span><span>Movimento</span><span>${u.mv} de ${s.m}</span><span>Vida</span><span>${u.hp}/10</span><span>Terreno</span><span>${TERN[T[u.t].ter]}${DEFM[T[u.t].ter]!==1?` (defesa ×${DEFM[T[u.t].ter]})`:''}</span></div>
+ return `<h2>${esc(s.n)}</h2><div class="sub">${esc(fname(u.own))}${u.fort?L(' · fortificada',' · fortified'):''}</div>
+ <div class="kv"><span>${L('Ataque','Attack')}</span><span>${s.a}</span><span>${L('Defesa','Defence')}</span><span>${s.d}</span><span>${L('Movimento','Movement')}</span><span>${u.mv} ${L('de','of')} ${s.m}</span><span>${L('Vida','Health')}</span><span>${u.hp}/10</span><span>${L('Terreno','Terrain')}</span><span>${TERN[T[u.t].ter]}${DEFM[T[u.t].ter]!==1?` (${L('defesa','defence')} ×${DEFM[T[u.t].ter]})`:''}</span></div>
  ${UDESC[u.type]?`<p class="sub">${UDESC[u.type]}</p>`:''}
- ${mine?`<div class="row">${u.type==='colono'?(siteOk(u.t,u.own)?`<button class="btn" data-a="found">Fundar cidade (B)</button>`:`<button class="btn" data-a="sendc" data-v="${u.id}">Ir para um bom local</button>`):`<button class="btn q" data-a="fort">Fortificar (F)</button>`}<button class="btn q" data-a="skip">Saltar (Espaço)</button>${u.go>=0?`<button class="btn q" data-a="stop">Cancelar ordem</button>`:''}${c&&c.own===u.own?`<button class="btn q" data-a="selcity" data-v="${c.id}">Ver ${esc(c.name)}</button>`:''}<button class="btn q" data-a="disband">Dissolver</button></div><p class="sub">Clica no mapa para mover. Mover contra inimigos é atacar.</p>`:''}`;
+ ${mine?`<div class="row">${u.type==='colono'?(siteOk(u.t,u.own)?`<button class="btn" data-a="found">${L('Fundar cidade (B)','Found city (B)')}</button>`:`<button class="btn" data-a="sendc" data-v="${u.id}">${L('Ir para um bom local','Go to a good site')}</button>`):`<button class="btn q" data-a="fort">${L('Fortificar (F)','Fortify (F)')}</button>`}<button class="btn q" data-a="skip">${L('Saltar (Espaço)','Skip (Space)')}</button>${u.go>=0?`<button class="btn q" data-a="stop">${L('Cancelar ordem','Cancel order')}</button>`:''}${c&&c.own===u.own?`<button class="btn q" data-a="selcity" data-v="${c.id}">${L('Ver','View')} ${esc(c.name)}</button>`:''}<button class="btn q" data-a="disband">${L('Dissolver','Disband')}</button></div><p class="sub">${L('Clica no mapa para mover. Mover contra inimigos é atacar.','Click the map to move. Moving onto enemies attacks them.')}</p>`:''}`;
 }
 function cityPanel(c){
  const mine=c.own===G.player,y=cityY(c),need=foodNeed(c),sur=y.f-c.pop*2;
- let h=`<h2>${esc(c.name)}</h2><div class="sub">${esc(fname(c.own))}${c.cap?' · capital':''}${c.romanized?' · população hispano-romana':''}</div>
- <div class="kv"><span>População</span><span>${c.pop}${c.pop>=8&&!c.bld.includes('aqueduto')?' (precisa de aqueduto)':''}</span><span>Comida</span><span>${y.f} (${sur>=0?'+':''}${sur})</span><span>Produção</span><span>${y.p}</span><span>Ouro</span><span>${y.g}</span><span>Ciência</span><span>${y.s}</span></div>
- <div class="sub" style="margin-top:8px">Crescimento ${c.food}/${need}</div><div class="bar f"><i style="width:${Math.min(100,c.food/need*100)}%"></i></div>`;
- if(c.bld.length)h+=`<div class="sub">Edifícios: ${c.bld.map(b=>BT[b].n).join(', ')}</div>`;
+ let h=`<h2>${esc(c.name)}</h2><div class="sub">${esc(fname(c.own))}${c.cap?' · capital':''}${c.romanized?L(' · população hispano-romana',' · Hispano-Roman population'):''}</div>
+ <div class="kv"><span>${L('População','Population')}</span><span>${c.pop}${c.pop>=8&&!c.bld.includes('aqueduto')?L(' (precisa de aqueduto)',' (needs an aqueduct)'):''}</span><span>${L('Comida','Food')}</span><span>${y.f} (${sur>=0?'+':''}${sur})</span><span>${L('Produção','Production')}</span><span>${y.p}</span><span>${L('Ouro','Gold')}</span><span>${y.g}</span><span>${L('Ciência','Science')}</span><span>${y.s}</span></div>
+ <div class="sub" style="margin-top:8px">${L('Crescimento','Growth')} ${c.food}/${need}</div><div class="bar f"><i style="width:${Math.min(100,c.food/need*100)}%"></i></div>`;
+ if(c.bld.length)h+=`<div class="sub">${L('Edifícios','Buildings')}: ${c.bld.map(b=>BT[b].n).join(', ')}</div>`;
  if(!mine)return h;
- const cost=buildCost(c.own,c.build),nm=c.build?(c.build.k==='u'?utOf(c.own,c.build.id).n:BT[c.build.id].n):'nada',buy=c.build?Math.max(0,(cost-c.prod)*2):0;
- h+=`<h3>Em produção: ${esc(nm)}</h3>${c.build?`<div class="bar p"><i style="width:${Math.min(100,c.prod/cost*100)}%"></i></div><div class="row" style="margin-top:0"><span class="sub" style="align-self:center;flex:1">${c.prod}/${cost} · ${Math.max(1,Math.ceil((cost-c.prod)/Math.max(1,y.p)))} turnos</span><button class="btn q" data-a="buy" ${buy>G.fac[c.own].gold||!buy?'disabled':''}>Comprar (${buy} ouro)</button></div>`:`<p class="sub">Escolhe o que produzir.</p>`}<h3>Unidades</h3><div class="opts">`;
+ const cost=buildCost(c.own,c.build),nm=c.build?(c.build.k==='u'?utOf(c.own,c.build.id).n:BT[c.build.id].n):L('nada','nothing'),buy=c.build?Math.max(0,(cost-c.prod)*2):0;
+ h+=`<h3>${L('Em produção','In production')}: ${esc(nm)}</h3>${c.build?`<div class="bar p"><i style="width:${Math.min(100,c.prod/cost*100)}%"></i></div><div class="row" style="margin-top:0"><span class="sub" style="align-self:center;flex:1">${c.prod}/${cost} · ${Math.max(1,Math.ceil((cost-c.prod)/Math.max(1,y.p)))} ${L('turnos','turns')}</span><button class="btn q" data-a="buy" ${buy>G.fac[c.own].gold||!buy?'disabled':''}>${L('Comprar','Buy')} (${buy} ${L('ouro','gold')})</button></div>`:`<p class="sub">${L('Escolhe o que produzir.','Choose what to build.')}</p>`}<h3>${L('Unidades','Units')}</h3><div class="opts">`;
  for(const k in UT){if(!avail(c.own,k))continue;const s=utOf(c.own,k),on=c.build&&c.build.k==='u'&&c.build.id===k;
-  h+=`<button class="opt${on?' on':''}" data-a="build" data-v="u:${k}" ${k==='colono'&&c.pop<2?'disabled':''}><span>${esc(s.n)}</span><span class="n">${s.c} · ${Math.ceil(s.c/Math.max(1,y.p))}t</span><small>${s.a?`Ataque ${s.a} · Defesa ${s.d} · Mov. ${s.m}`:UDESC[k]}${s.n!==UT[k].n?' · unidade única':''}</small></button>`}
- h+=`</div><h3>Edifícios</h3><div class="opts">`;
+  h+=`<button class="opt${on?' on':''}" data-a="build" data-v="u:${k}" ${k==='colono'&&c.pop<2?'disabled':''}><span>${esc(s.n)}</span><span class="n">${s.c} · ${Math.ceil(s.c/Math.max(1,y.p))}t</span><small>${s.a?L(`Ataque ${s.a} · Defesa ${s.d} · Mov. ${s.m}`,`Attack ${s.a} · Defence ${s.d} · Move ${s.m}`):UDESC[k]}${s.n!==UT[k].n?L(' · unidade única',' · unique unit'):''}</small></button>`}
+ h+=`</div><h3>${L('Edifícios','Buildings')}</h3><div class="opts">`;
  for(const k in BT){if(!canBuild(c,{k:'b',id:k}))continue;const b=BT[k],co=buildCost(c.own,{k:'b',id:k}),on=c.build&&c.build.k==='b'&&c.build.id===k;
   h+=`<button class="opt${on?' on':''}" data-a="build" data-v="b:${k}"><span>${b.n}</span><span class="n">${co} · ${Math.ceil(co/Math.max(1,y.p))}t</span><small>${b.d}</small></button>`}
  return h+'</div>';
@@ -1096,12 +1171,12 @@ function cityPanel(c){
 function overPanel(){
  const P=G.player,cs=citiesOf(P);
  return `<h2>${esc(fname(P))}</h2><div class="sub">${esc(FD[P].trait||'')}</div>
- <h3>Cidades</h3><div class="clist">${cs.map(c=>{const y=cityY(c),nm=c.build?(c.build.k==='u'?utOf(P,c.build.id).n:BT[c.build.id].n):'sem produção';return `<button class="opt" data-a="selcity" data-v="${c.id}"><span>${esc(c.name)} <span class="sub">${c.pop}</span></span><span class="n">+${y.p} prod.</span><small>${esc(nm)}</small></button>`}).join('')||'<p class="sub">Sem cidades. Usa os colonos para fundar uma.</p>'}</div>
- <h3>Crónica</h3><ul class="log">${G.log.slice(0,30).map(l=>`<li><b>${l.y}</b> ${esc(l.m)}</li>`).join('')}</ul>`;
+ <h3>${L('Cidades','Cities')}</h3><div class="clist">${cs.map(c=>{const y=cityY(c),nm=c.build?(c.build.k==='u'?utOf(P,c.build.id).n:BT[c.build.id].n):L('sem produção','not producing');return `<button class="opt" data-a="selcity" data-v="${c.id}"><span>${esc(c.name)} <span class="sub">${c.pop}</span></span><span class="n">+${y.p} prod.</span><small>${esc(nm)}</small></button>`}).join('')||`<p class="sub">${L('Sem cidades. Usa os colonos para fundar uma.','No cities. Use your settlers to found one.')}</p>`}</div>
+ <h3>${L('Crónica','Chronicle')}</h3><ul class="log">${G.log.slice(0,30).map(l=>`<li><b>${esc(l.y)}</b> ${esc(tx(l.m))}</li>`).join('')}</ul>`;
 }
 function renderSide(){
  const u=selUnit(),c=selCity();let h=u?unitPanel(u):c?cityPanel(c):overPanel();
- if(u||c)h+=`<div class="row"><button class="btn q" data-a="desel">Voltar ao reino</button></div>`;
+ if(u||c)h+=`<div class="row"><button class="btn q" data-a="desel">${L('Voltar ao reino','Back to the realm')}</button></div>`;
  $('#side').innerHTML=h;
 }
 function render(){if(!G){$('#adv').innerHTML='';redraw();return}renderTop();renderSide();renderAdv();redraw()}
@@ -1109,27 +1184,28 @@ function modal(h){$('#mb').innerHTML=h;$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
 function techModal(){
  const P=G.player,F=G.fac[P];
- modal(`<h2>Tecnologia</h2><p class="sub">Ciência acumulada: ${F.sci}. Escolhe a próxima descoberta; o custo sobe com cada técnica conhecida.</p><div class="tt">${TECH.map(t=>{const k=has(P,t.id),can=canRes(P,t.id),on=F.res===t.id;return `<button class="opt${on?' on':''}" data-a="res" data-v="${t.id}" ${k||!can?'disabled':''}><span>${t.n}</span><span class="n">${k?'conhecida':techCost(P,t.id)}</span><small>${t.d}${t.req.length&&!k?` · requer ${t.req.map(r=>TBY[r].n).join(', ')}`:''}</small></button>`}).join('')}</div>`);
+ modal(`<h2>${L('Tecnologia','Technology')}</h2><p class="sub">${L(`Ciência acumulada: ${F.sci}. Escolhe a próxima descoberta; o custo sobe com cada técnica conhecida.`,`Science stored: ${F.sci}. Choose the next discovery; the cost rises with each technology you know.`)}</p><div class="tt">${TECH.map(t=>{const k=has(P,t.id),can=canRes(P,t.id),on=F.res===t.id;return `<button class="opt${on?' on':''}" data-a="res" data-v="${t.id}" ${k||!can?'disabled':''}><span>${t.n}</span><span class="n">${k?L('conhecida','known'):techCost(P,t.id)}</span><small>${t.d}${t.req.length&&!k?` · ${L('requer','requires')} ${t.req.map(r=>TBY[r].n).join(', ')}`:''}</small></button>`}).join('')}</div>`);
 }
 function diploModal(){
  const P=G.player,pp=power(P);
- const rows=ALLF.filter(f=>f!==P&&f!=='ind'&&G.fac[f].alive).map(f=>{const w=atWar(P,f);return `<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}${NET.on&&isH(f)?` · ${esc(netName(f))}`:''}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${Math.round(power(f)/Math.max(1,pp)*100)}%</td><td>${w?'Guerra':'Paz'}</td><td>${w?`<button class="btn q" data-a="peace" data-v="${f}">Propor paz</button>`:`<button class="btn r" data-a="war" data-v="${f}">Declarar guerra</button>`}</td></tr>`}).join('');
- modal(`<h2>Diplomacia</h2><p class="sub">Força relativa à tua. As cidades romanizadas independentes podem ser atacadas por todos.</p><div class="scroll"><table><thead><tr><th>Povo</th><th class="n">Cidades</th><th class="n">Força</th><th>Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`);
+ const rows=ALLF.filter(f=>f!==P&&f!=='ind'&&G.fac[f].alive).map(f=>{const w=atWar(P,f);return `<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}${NET.on&&isH(f)?` · ${esc(netName(f))}`:''}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${Math.round(power(f)/Math.max(1,pp)*100)}%</td><td>${w?L('Guerra','War'):L('Paz','Peace')}</td><td>${w?`<button class="btn q" data-a="peace" data-v="${f}">${L('Propor paz','Propose peace')}</button>`:`<button class="btn r" data-a="war" data-v="${f}">${L('Declarar guerra','Declare war')}</button>`}</td></tr>`}).join('');
+ modal(`<h2>${L('Diplomacia','Diplomacy')}</h2><p class="sub">${L('Força relativa à tua. As cidades romanizadas independentes podem ser atacadas por todos.','Strength relative to yours. Independent romanized cities can be attacked by anyone.')}</p><div class="scroll"><table><thead><tr><th>${L('Povo','People')}</th><th class="n">${L('Cidades','Cities')}</th><th class="n">${L('Força','Strength')}</th><th>${L('Estado','Status')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`);
 }
 function menuModal(){
- modal(`<h2>Menu</h2>${NET.on?'<p class="sub">Jogo online: cada turno fica gravado para todos os jogadores.</p><div class="row"><button class="btn r" data-a="new">Sair para o ecrã inicial</button></div>':'<p class="sub">O jogo é guardado automaticamente no fim de cada turno, neste navegador.</p><div class="row"><button class="btn" data-a="save">Guardar agora</button><button class="btn q" data-a="load">Carregar o último</button><button class="btn r" data-a="new">Novo jogo</button></div>'}
- <h3 class="cz" style="margin-top:16px">Pontuações</h3><div class="scroll"><table><thead><tr><th>Povo</th><th class="n">Cidades</th><th class="n">Técnicas</th><th class="n">Pontos</th></tr></thead><tbody>${ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a)).map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].tech.length}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div>
- <h3 class="cz" style="margin-top:16px">Terrenos</h3><div class="scroll"><table><thead><tr><th>Terreno</th><th class="n">Comida</th><th class="n">Prod.</th><th class="n">Ouro</th><th class="n">Mov.</th><th class="n">Defesa</th></tr></thead><tbody>${[1,2,3,4,5,6,7].map(i=>`<tr><td>${TERN[i]}</td><td class="n">${YLD[i][0]}</td><td class="n">${YLD[i][1]}</td><td class="n">${YLD[i][2]}</td><td class="n">${MOVC[i]}</td><td class="n">×${DEFM[i]}</td></tr>`).join('')}</tbody></table></div>`);
+ modal(`<h2>Menu</h2>${NET.on?`<p class="sub">${L('Jogo online: cada turno fica gravado para todos os jogadores.','Online game: every turn is saved for all players.')}</p><div class="row"><button class="btn r" data-a="new">${L('Sair para o ecrã inicial','Back to the start screen')}</button></div>`:`<p class="sub">${L('O jogo é guardado automaticamente no fim de cada turno, neste navegador.','The game saves automatically at the end of each turn, in this browser.')}</p><div class="row"><button class="btn" data-a="save">${L('Guardar agora','Save now')}</button><button class="btn q" data-a="load">${L('Carregar o último','Load the last save')}</button><button class="btn r" data-a="new">${L('Novo jogo','New game')}</button></div>`}
+ <div class="row"><button class="btn q" data-a="lang">${L('Language: English','Língua: Português')}</button></div>
+ <h3 class="cz" style="margin-top:16px">${L('Pontuações','Scores')}</h3><div class="scroll"><table><thead><tr><th>${L('Povo','People')}</th><th class="n">${L('Cidades','Cities')}</th><th class="n">${L('Técnicas','Techs')}</th><th class="n">${L('Pontos','Points')}</th></tr></thead><tbody>${ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a)).map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].tech.length}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div>
+ <h3 class="cz" style="margin-top:16px">${L('Terrenos','Terrain')}</h3><div class="scroll"><table><thead><tr><th>${L('Terreno','Terrain')}</th><th class="n">${L('Comida','Food')}</th><th class="n">Prod.</th><th class="n">${L('Ouro','Gold')}</th><th class="n">Mov.</th><th class="n">${L('Defesa','Defence')}</th></tr></thead><tbody>${[1,2,3,4,5,6,7].map(i=>`<tr><td>${TERN[i]}</td><td class="n">${YLD[i][0]}</td><td class="n">${YLD[i][1]}</td><td class="n">${YLD[i][2]}</td><td class="n">${MOVC[i]}</td><td class="n">×${DEFM[i]}</td></tr>`).join('')}</tbody></table></div>`);
 }
 function startScreen(){
  $('#start').hidden=false;
- $('#picks').innerHTML=PLAY.map(f=>`<button class="pick${f===pick?' on':''}" data-a="pick" data-v="${f}"><span class="cz"><i class="sw" style="background:${FD[f].col}"></i>${FD[f].n}</span><small>${START[f].map(s=>s[0]).join(', ')}</small><small>${FD[f].trait}</small><small>Unidade única: ${FD[f].uu.n} (${FD[f].uu.a}/${FD[f].uu.d})</small></button>`).join('');
- $('#diffs').innerHTML=[['facil','Fácil','as tuas unidades +30%, menos guerras'],['normal','Normal','sem bónus'],['dificil','Difícil','inimigos +20%']].map(([k,n,d])=>`<button class="opt${k===diff?' on':''}" style="flex:1 1 150px" data-a="diff" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
+ $('#picks').innerHTML=PLAY.map(f=>`<button class="pick${f===pick?' on':''}" data-a="pick" data-v="${f}"><span class="cz"><i class="sw" style="background:${FD[f].col}"></i>${trN(FD[f].n)}</span><small>${START[f].map(s=>s[0]).join(', ')}</small><small>${FD[f].trait}</small><small>${L('Unidade única','Unique unit')}: ${FD[f].uu.n} (${FD[f].uu.a}/${FD[f].uu.d})</small></button>`).join('');
+ $('#diffs').innerHTML=L([['facil','Fácil','as tuas unidades +30%, menos guerras'],['normal','Normal','sem bónus'],['dificil','Difícil','inimigos +20%']],[['facil','Easy','your units +30%, fewer wars'],['normal','Normal','no bonuses'],['dificil','Hard','enemies +20%']]).map(([k,n,d])=>`<button class="opt${k===diff?' on':''}" style="flex:1 1 150px" data-a="diff" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
  const optRow=(L,cur,a)=>L.map(([k,n,d])=>`<button class="opt${k===cur?' on':''}" style="flex:1 1 200px" data-a="${a}" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
- $('#durs').innerHTML=optRow([['fim','Até 1143','vitória por conquista ou maior pontuação em 1143'],['eterna','Idade das Trevas sem fim','sem data final; relíquias sagradas espalhadas pelo mapa (reúne 12 para vencer)']],endless?'eterna':'fim','dur');
- $('#maps').innerHTML=optRow([['nevoa','Com nevoeiro','só vês o que exploras'],['revelado','Mapa revelado','vês todo o mapa e todas as unidades (podes mudar durante o jogo)']],revealOpt?'revelado':'nevoa','mapo');
- $('#modes').innerHTML=optRow([['solo','Sozinho contra o computador','todos os outros povos são jogados pelo computador; o jogo fica guardado neste navegador'],['online','Online com jogadores reais','cada pessoa escolhe um povo e joga à vez, no seu navegador; os povos que ninguém escolher são jogados pelo computador']],mode,'mode');
- $('#goBtn').textContent=`Começar: ${FD[pick].n}`;renderLobby();
+ $('#durs').innerHTML=optRow(L([['fim','Até 1143','vitória por conquista ou maior pontuação em 1143'],['eterna','Idade das Trevas sem fim','sem data final; relíquias sagradas espalhadas pelo mapa (reúne 12 para vencer)']],[['fim','Until 1143','win by conquest or with the highest score in 1143'],['eterna','Endless Dark Age','no end date; sacred relics scattered across the map (collect 12 to win)']]),endless?'eterna':'fim','dur');
+ $('#maps').innerHTML=optRow(L([['nevoa','Com nevoeiro','só vês o que exploras'],['revelado','Mapa revelado','vês todo o mapa e todas as unidades (podes mudar durante o jogo)']],[['nevoa','Fog of war','you see only what you explore'],['revelado','Map revealed','you see the whole map and every unit (you can switch during the game)']]),revealOpt?'revelado':'nevoa','mapo');
+ $('#modes').innerHTML=optRow(L([['solo','Sozinho contra o computador','todos os outros povos são jogados pelo computador; o jogo fica guardado neste navegador'],['online','Online com jogadores reais (em desenvolvimento)','cada pessoa escolhe um povo e joga à vez, no seu navegador; os povos que ninguém escolher são jogados pelo computador']],[['solo','Solo against the computer','the computer plays every other people; the game is saved in this browser'],['online','Online with real players (in development)','each person picks a people and plays in turn, in their own browser; the computer plays the peoples nobody picked']]),mode,'mode');
+ $('#goBtn').textContent=L(`Começar: ${trN(FD[pick].n)}`,`Start: ${trN(FD[pick].n)}`);renderLobby();
  $('#contBtn').hidden=!loadSave();
  cam.z=minZ();clampCam();
  const W=cv.clientWidth;if(W>760){cam.z=minZ()*1.15;cam.x=(SQ3*S*COLS*cam.z-W)/2-Math.min(640,W*.5)/2;clampCam()}
@@ -1140,8 +1216,9 @@ const MUT=new Set(['end','fort','skip','found','disband','build','buy','war','pe
 
 function act(a,v){
  const u=G&&selUnit(),c=G&&selCity();
- if(G&&NET.on&&MUT.has(a)&&(!myTurn()||G.over)){toast(G.over?'A partida terminou.':`Não é a tua vez: espera por ${netName(G.cur)}.`);return}
+ if(G&&NET.on&&MUT.has(a)&&(!myTurn()||G.over)){toast(G.over?L('A partida terminou.','The game is over.'):L(`Não é a tua vez: espera por ${netName(G.cur)}.`,`Not your turn: wait for ${netName(G.cur)}.`));return}
  switch(a){
+  case 'lang':setLang(LANG==='en'?'pt':'en');break;
   case 'mode':mode=v;startScreen();break;
   case 'ncreate':netCreate();break;
   case 'njoin':netJoin(v);break;
@@ -1149,12 +1226,12 @@ function act(a,v){
   case 'nstart':netStart(v);break;
   case 'nopen':netOpen(v);break;
   case 'ndel':netDel(v);break;
-  case 'aiturn':if(NET.on&&NET.host&&G&&!G.over&&!myTurn()){const f=G.cur;for(const k of citiesOf(f))if(!k.build)k.build=aiBuild(k);aiTurn(f);log(`O turno de ${fname(f)} foi jogado pelo computador.`);endTurn(true)}break;
+  case 'aiturn':if(NET.on&&NET.host&&G&&!G.over&&!myTurn()){const f=G.cur;for(const k of citiesOf(f))if(!k.build)k.build=aiBuild(k);aiTurn(f);log(()=>L(`Turno de ${fname(f)} jogado pelo computador.`,`${fname(f)}: turn played by the computer.`));endTurn(true)}break;
   case 'pick':pick=v;startScreen();break;
   case 'diff':diff=v;startScreen();break;
   case 'dur':endless=v==='eterna';startScreen();break;
   case 'mapo':revealOpt=v==='revelado';startScreen();break;
-  case 'reveal':if(G){G.reveal=!G.reveal;if(NET.on)NET.rev=G.reveal;updVis();toast(G.reveal?'Mapa revelado: vês tudo, incluindo as unidades dos outros povos.':'Nevoeiro de volta: só vês o que as tuas unidades e cidades veem.');render()}break;
+  case 'reveal':if(G){G.reveal=!G.reveal;if(NET.on)NET.rev=G.reveal;updVis();toast(G.reveal?L('Mapa revelado: vês tudo, incluindo as unidades dos outros povos.','Map revealed: you see everything, including other peoples\' units.'):L('Nevoeiro de volta: só vês o que as tuas unidades e cidades veem.','Fog is back: you see only what your units and cities see.'));render()}break;
   case 'cont2':continueGame();break;
   case 'look':center(+v);redraw();break;
   case 'start':newGame(pick);begin();break;
@@ -1171,7 +1248,7 @@ function act(a,v){
   case 'advoff':advOff=true;try{localStorage.setItem('lusitania-adv','off')}catch(e){}render();break;
   case 'advon':advOff=false;try{localStorage.setItem('lusitania-adv','on')}catch(e){}render();break;
   case 'foundc':{const k=G.units.find(x=>x.id===+v);if(k){found(k);updVis();nextUnit();render()}break}
-  case 'sendc':{const k=G.units.find(x=>x.id===+v);if(k){k.go=findSite(k);if(k.go>=0){center(k.go);doOrders(k);updVis();toast('Os colonos vão a caminho. Quando chegarem, carrega em Fundar cidade.')}render()}break}
+  case 'sendc':{const k=G.units.find(x=>x.id===+v);if(k){k.go=findSite(k);if(k.go>=0){center(k.go);doOrders(k);updVis();toast(L('Os colonos vão a caminho. Quando chegarem, carrega em Fundar cidade.','The settlers are on their way. When they arrive, press Found city.'))}render()}break}
   case 'selu':{const k=G.units.find(x=>x.id===+v);if(k){sel={k:'u',id:k.id};center(k.t);render()}break}
   case 'nextu':sel=null;nextUnit();{const k=selUnit();if(k)center(k.t)}render();break;
   case 'show':center(+v);sel={k:'c',id:CAT[+v]?CAT[+v].id:0};render();break;
@@ -1184,13 +1261,13 @@ function act(a,v){
   case 'desel':sel=null;render();break;
   case 'selcity':{const k=G.cities.find(x=>x.id===+v);if(k){sel={k:'c',id:k.id};center(k.t);render()}break}
   case 'build':if(c){const[k,id]=v.split(':');const b={k,id};if(!(c.build&&c.build.k===k&&c.build.id===id)){if(c.build&&c.build.k!==k)c.prod=Math.floor(c.prod*.5);c.build=b}render()}break;
-  case 'buy':if(c&&c.build){const cost=buildCost(c.own,c.build),need=(cost-c.prod)*2;if(need>0&&need<=G.fac[c.own].gold){G.fac[c.own].gold-=need;c.prod=cost;toast('Pago. Fica pronto no fim do turno.');render()}}break;
-  case 'war':G.war[key(G.player,v)]=G.turn;log(`Declaraste guerra a ${fname(v)}.`);if(v==='pap')excom(G.player);diploModal();render();break;
-  case 'peace':if(isH(v)){const s=G.player+'>'+v;if(!G.props.includes(s))G.props.push(s);toast(`Proposta de paz enviada a ${netName(v)}: vai vê-la no seu turno.`);diploModal();break}{const k=key(G.player,v),wt=G.turn-(G.war[k]||0),ok=power(v)<power(G.player)*(v==='pap'?1.6:1.0)||(wt>(v==='pap'?4:12)&&R()<.5);if(ok){delete G.war[k];log(`Paz assinada com ${fname(v)}.`);toast(`${fname(v)} aceita a paz.`)}else toast(`${fname(v)} recusa a paz.`);diploModal();render();break}
-  case 'accept':delete G.war[key(G.player,v)];G.props=G.props.filter(s=>s!==v+'>'+G.player&&s!==G.player+'>'+v);log(`Paz assinada com ${fname(v)}.`);showNews();render();break;
+  case 'buy':if(c&&c.build){const cost=buildCost(c.own,c.build),need=(cost-c.prod)*2;if(need>0&&need<=G.fac[c.own].gold){G.fac[c.own].gold-=need;c.prod=cost;toast(L('Pago. Fica pronto no fim do turno.','Paid. It will be ready at the end of the turn.'));render()}}break;
+  case 'war':G.war[key(G.player,v)]=G.turn;{const p=G.player;log(()=>L(`Guerra declarada por ${fname(p)} a ${fname(v)}.`,`${fname(p)} declare war on the ${fname(v)}.`))}if(v==='pap')excom(G.player);diploModal();render();break;
+  case 'peace':if(isH(v)){const s=G.player+'>'+v;if(!G.props.includes(s))G.props.push(s);toast(L(`Proposta de paz enviada a ${netName(v)}: vai vê-la no seu turno.`,`Peace proposal sent to ${netName(v)}: they will see it on their turn.`));diploModal();break}{const k=key(G.player,v),wt=G.turn-(G.war[k]||0),ok=power(v)<power(G.player)*(v==='pap'?1.6:1.0)||(wt>(v==='pap'?4:12)&&R()<.5);if(ok){delete G.war[k];const p=G.player;log(()=>L(`Paz assinada entre ${fname(p)} e ${fname(v)}.`,`Peace signed between ${fname(p)} and ${fname(v)}.`));toast(L(`Paz aceite: ${fname(v)}.`,`Peace accepted: ${fname(v)}.`))}else toast(L(`Paz recusada: ${fname(v)}.`,`Peace refused: ${fname(v)}.`));diploModal();render();break}
+  case 'accept':{delete G.war[key(G.player,v)];G.props=G.props.filter(s=>s!==v+'>'+G.player&&s!==G.player+'>'+v);const p=G.player;log(()=>L(`Paz assinada entre ${fname(p)} e ${fname(v)}.`,`Peace signed between ${fname(p)} and ${fname(v)}.`));showNews();render();break}
   case 'refuse':G.props=G.props.filter(s=>s!==v+'>'+G.player);showNews();break;
-  case 'save':try{localStorage.setItem(SAVEK,JSON.stringify(ser()));toast('Jogo guardado.')}catch(e){toast('Este navegador não deixa guardar.')}break;
-  case 'load':{const d=loadSave();if(d){deser(d);closeModal();render();toast('Jogo carregado.')}else toast('Não há jogo guardado.');break}
+  case 'save':try{localStorage.setItem(SAVEK,JSON.stringify(ser()));toast(L('Jogo guardado.','Game saved.'))}catch(e){toast(L('Este navegador não deixa guardar.','This browser does not allow saving.'))}break;
+  case 'load':{const d=loadSave();if(d){deser(d);closeModal();render();toast(L('Jogo carregado.','Game loaded.'))}else toast(L('Não há jogo guardado.','There is no saved game.'));break}
   case 'new':if(NET.on){netClose();mode='online'}G=null;sel=null;closeModal();startScreen();break;
  }
 }
@@ -1202,9 +1279,9 @@ function clickTile(i){
  if(!G||G.over==='lose'||i<0)return;
  const su=selUnit(),ou=VIS[i]?OCC[i]:null;
  if(myTurn()&&!G.over&&su&&su.own===G.player&&i!==su.t&&!(ou&&ou.own===G.player)){
-  if(hd(su.t,i)===1&&isMil(su)&&su.mv>0&&ou&&atWar(su.own,ou.own)&&isMil(ou)){const{ed,ea}=preview(su,i);if(ea>=su.hp&&ed<ou.hp&&pendAtk!==i){pendAtk=i;toast(`Arriscado: a tua unidade pode morrer (perde ~${ea}, tem ${su.hp}). Clica outra vez para atacar.`);return}}
+  if(hd(su.t,i)===1&&isMil(su)&&su.mv>0&&ou&&atWar(su.own,ou.own)&&isMil(ou)){const{ed,ea}=preview(su,i);if(ea>=su.hp&&ed<ou.hp&&pendAtk!==i){pendAtk=i;toast(L(`Arriscado: a tua unidade pode morrer (perde ~${ea}, tem ${su.hp}). Clica outra vez para atacar.`,`Risky: your unit may die (loses ~${ea}, has ${su.hp}). Click again to attack.`));return}}
   pendAtk=-1;
-  if(su.mv<=0){su.go=i;toast('Sem movimento: a ordem segue no próximo turno.');render();return}
+  if(su.mv<=0){su.go=i;toast(L('Sem movimento: a ordem segue no próximo turno.','No movement left: the order carries on next turn.'));render();return}
   su.go=i;su.fort=false;doOrders(su);updVis();
   if(!G.units.includes(su)||su.mv<=0)nextUnit(su);render();return;
  }
@@ -1218,13 +1295,13 @@ function clickTile(i){
 function hint(i){
  const h=$('#hint');if(!G||i<0||!isSeen(i)){h.textContent='';return}
  const t=T[i],y=YLD[t.ter],o=OWN[i],su=selUnit();let s=`${TERN[t.ter]}`;
- if(t.ter!==DEEP)s+=` · ${y[0]} comida, ${y[1]} produção, ${y[2]} ouro`;
- if(o)s+=` · território de ${fname(o)}`;
+ if(t.ter!==DEEP)s+=L(` · ${y[0]} comida, ${y[1]} produção, ${y[2]} ouro`,` · ${y[0]} food, ${y[1]} production, ${y[2]} gold`);
+ if(o)s+=L(` · território de ${fname(o)}`,` · territory of the ${fname(o)}`);
  const e=VIS[i]?OCC[i]:null,c=CAT[i];
  if(e)s+=` · ${ut(e).n} (${fname(e.own)}, ${e.hp}/10)`;
- const rl=relAt(i);if(rl)s+=` · relíquia: ${rl.n} (leva uma unidade até aqui: +2 ouro e +1 ciência por turno)`;
- if(su&&su.own===G.player&&hd(su.t,i)===1&&isMil(su)&&((e&&e.own!==su.own)||(!e&&c&&c.own!==su.own))){const o2=e?e.own:c.own;if(!atWar(su.own,o2))s+=' · em paz';else if(e&&isMil(e)){const{ed,ea}=preview(su,i);s+=` · atacar: inimigo perde ~${ed} de ${e.hp}, tu perdes ~${ea} de ${su.hp}${ed>=e.hp?' (destróis a unidade)':ea>=su.hp?' (arriscado)':''}`}else s+=c&&!e?' · entrar e conquistar a cidade':' · capturar'}
- if(su&&su.own===G.player&&i!==su.t&&!(e&&e.own===G.player)&&!(hd(su.t,i)===1&&(e||(c&&c.own!==su.own)))){const p=findPath(su,i);if(p&&p.length){const n=pathTurns(su,p);s+=n===0?' · clica para mover já':` · chega em ${n+1} turnos`}else if(t.ter!==DEEP)s+=' · inacessível'}
+ const rl=relAt(i);if(rl)s+=L(` · relíquia: ${relTx(rl.n)} (leva uma unidade até aqui: +2 ouro e +1 ciência por turno)`,` · relic: ${relTx(rl.n)} (move a unit here: +2 gold and +1 science per turn)`);
+ if(su&&su.own===G.player&&hd(su.t,i)===1&&isMil(su)&&((e&&e.own!==su.own)||(!e&&c&&c.own!==su.own))){const o2=e?e.own:c.own;if(!atWar(su.own,o2))s+=L(' · em paz',' · at peace');else if(e&&isMil(e)){const{ed,ea}=preview(su,i);s+=L(` · atacar: inimigo perde ~${ed} de ${e.hp}, tu perdes ~${ea} de ${su.hp}${ed>=e.hp?' (destróis a unidade)':ea>=su.hp?' (arriscado)':''}`,` · attack: enemy loses ~${ed} of ${e.hp}, you lose ~${ea} of ${su.hp}${ed>=e.hp?' (you destroy the unit)':ea>=su.hp?' (risky)':''}`)}else s+=c&&!e?L(' · entrar e conquistar a cidade',' · enter and take the city'):L(' · capturar',' · capture')}
+ if(su&&su.own===G.player&&i!==su.t&&!(e&&e.own===G.player)&&!(hd(su.t,i)===1&&(e||(c&&c.own!==su.own)))){const p=findPath(su,i);if(p&&p.length){const n=pathTurns(su,p);s+=n===0?L(' · clica para mover já',' · click to move now'):L(` · chega em ${n+1} turnos`,` · arrives in ${n+1} turns`)}else if(t.ter!==DEEP)s+=L(' · inacessível',' · unreachable')}
  h.textContent=s;
 }
 function pathTurns(u,p){let mv=u.mv,turn=0;for(const j of p){if(mv<=0){turn++;mv=ut(u).m}mv-=enterCost(u.own,j)}return turn}
@@ -1235,25 +1312,39 @@ function reach(u){const f=u.own,best=new Map([[u.t,u.mv]]),q=[u.t];
 function goalCity(){const P=G.player,mine=citiesOf(P);if(!mine.length)return null;let b=null,bd=1e9;
  for(const c of G.cities){if(c.own===P||!isSeen(c.t)||!atWar(P,c.own))continue;for(const m of mine){const d=hd(m.t,c.t)+(c.own==='ind'?0:3);if(d<bd){bd=d;b=c}}}return b}
 function advice(){
- if(NET.on&&!myTurn())return{t:`Vez de <b>${esc(netName(G.cur))}</b> (${esc(fname(G.cur))}). Podes explorar o mapa; ele atualiza-se sozinho quando o turno terminar.${NET.host?' Se esse jogador não puder jogar, o computador pode jogar este turno por ele.':''}`,a:NET.host?'aiturn':'',v:'',l:'Jogar este turno pelo computador'};
+ if(NET.on&&!myTurn())return{t:L(`Vez de <b>${esc(netName(G.cur))}</b> (${esc(fname(G.cur))}). Podes explorar o mapa; ele atualiza-se sozinho quando o turno terminar.${NET.host?' Se esse jogador não puder jogar, o computador pode jogar este turno por ele.':''}`,`<b>${esc(netName(G.cur))}</b>'s turn (${esc(fname(G.cur))}). You can explore the map; it updates by itself when the turn ends.${NET.host?' If that player cannot play, the computer can play this turn for them.':''}`),a:NET.host?'aiturn':'',v:'',l:L('Jogar este turno pelo computador','Let the computer play this turn')};
  const P=G.player,cs=citiesOf(P),us=unitsOf(P);
  const col=us.find(u=>u.type==='colono'&&u.mv>0&&u.go<0);
- if(col){if(siteOk(col.t,P))return{t:'Os teus <b>colonos</b> (ficha com uma casa) estão num bom local. Funda aqui uma nova cidade.',a:'foundc',v:col.id,l:'Fundar cidade aqui'};
-  const st=findSite(col);if(st>=0)return{t:`Os teus <b>colonos</b> (ficha com uma casa) estão perto demais de outra cidade (é preciso pelo menos 3 casas de distância). Há um bom local a ${hd(col.t,st)} casas.`,a:'sendc',v:col.id,l:'Enviar para lá'};}
+ if(col){if(siteOk(col.t,P))return{t:L('Os teus <b>colonos</b> (ficha com uma casa) estão num bom local. Funda aqui uma nova cidade.','Your <b>settlers</b> (the token with a house) are on a good site. Found a new city here.'),a:'foundc',v:col.id,l:L('Fundar cidade aqui','Found city here')};
+  const st=findSite(col);if(st>=0)return{t:L(`Os teus <b>colonos</b> (ficha com uma casa) estão perto demais de outra cidade (é preciso pelo menos 3 casas de distância). Há um bom local a ${hd(col.t,st)} casas.`,`Your <b>settlers</b> (the token with a house) are too close to another city (cities need at least 3 hexes between them). There is a good site ${hd(col.t,st)} hexes away.`),a:'sendc',v:col.id,l:L('Enviar para lá','Send them there')};}
  const idle=cs.find(c=>!c.build);
- if(idle)return{t:`<b>${esc(idle.name)}</b> não está a produzir nada. Abre a cidade e escolhe uma unidade ou um edifício na lista.`,a:'selcity',v:idle.id,l:'Abrir '+idle.name};
- if(!G.fac[P].res&&TECH.some(t=>canRes(P,t.id)))return{t:'Nenhuma tecnologia em investigação. Escolhe uma: desbloqueia unidades e edifícios.',a:'tech',l:'Escolher tecnologia'};
+ if(idle)return{t:L(`<b>${esc(idle.name)}</b> não está a produzir nada. Abre a cidade e escolhe uma unidade ou um edifício na lista.`,`<b>${esc(idle.name)}</b> is not producing anything. Open the city and choose a unit or building from the list.`),a:'selcity',v:idle.id,l:L('Abrir ','Open ')+idle.name};
+ if(!G.fac[P].res&&TECH.some(t=>canRes(P,t.id)))return{t:L('Nenhuma tecnologia em investigação. Escolhe uma: desbloqueia unidades e edifícios.','No technology is being researched. Choose one: technologies unlock units and buildings.'),a:'tech',l:L('Escolher tecnologia','Choose technology')};
  const w=waiting();
- if(w.length)return{t:`<b>${w.length}</b> unidade${w.length>1?'s':''} à espera de ordens (ponto branco na ficha). Com uma selecionada, clica numa casa <b>iluminada</b> para mover, numa casa com <b>contorno vermelho</b> para atacar, ou carrega em <b>Fortificar</b>.`,a:'nextu',l:'Próxima unidade'};
+ if(w.length)return{t:L(`<b>${w.length}</b> unidade${w.length>1?'s':''} à espera de ordens (ponto branco na ficha). Com uma selecionada, clica numa casa <b>iluminada</b> para mover, numa casa com <b>contorno vermelho</b> para atacar, ou carrega em <b>Fortificar</b>.`,`<b>${w.length}</b> unit${w.length>1?'s':''} waiting for orders (white dot on the token). With one selected, click a <b>highlighted</b> hex to move, a hex with a <b>red outline</b> to attack, or press <b>Fortify</b>.`),a:'nextu',l:L('Próxima unidade','Next unit')};
  if(G.relics&&G.relics.length){let rb=null,rd=1e9;for(const r of G.relics){if(!isSeen(r.t))continue;for(const m of us){const d=hd(m.t,r.t);if(d<rd){rd=d;rb=r}}}
-  if(rb&&rd<=8)return{t:`Tudo pronto: carrega em <b>Terminar turno</b> (Enter). Há uma <b>relíquia</b> (losango dourado) a ${rd} casa${rd>1?'s':''} de uma unidade tua: ${esc(rb.n)}. Leva lá uma unidade para a recolher.`,a:'look',v:rb.t,l:'Ver relíquia'}}
+  if(rb&&rd<=8)return{t:L(`Tudo pronto: carrega em <b>Terminar turno</b> (Enter). Há uma <b>relíquia</b> (losango dourado) a ${rd} casa${rd>1?'s':''} de uma unidade tua: ${esc(relTx(rb.n))}. Leva lá uma unidade para a recolher.`,`All set: press <b>End turn</b> (Enter). There is a <b>relic</b> (gold diamond) ${rd} hex${rd>1?'es':''} from one of your units: ${esc(relTx(rb.n))}. Move a unit there to collect it.`),a:'look',v:rb.t,l:L('Ver relíquia','View relic')}}
  const g=goalCity();
- return{t:`Tudo pronto: carrega em <b>Terminar turno</b> (Enter).${g?` Próximo objetivo: conquistar <b>${esc(g.name)}</b>. Junta 2 ou 3 unidades de ataque ao lado e ataca primeiro com as mais fortes: cada ataque enfraquece o defensor.`:''}`,a:g?'show':'',v:g?g.t:'',l:'Ver objetivo'};
+ return{t:L(`Tudo pronto: carrega em <b>Terminar turno</b> (Enter).${g?` Próximo objetivo: conquistar <b>${esc(g.name)}</b>. Junta 2 ou 3 unidades de ataque ao lado e ataca primeiro com as mais fortes: cada ataque enfraquece o defensor.`:''}`,`All set: press <b>End turn</b> (Enter).${g?` Next goal: take <b>${esc(g.name)}</b>. Gather 2 or 3 attack units next to it and attack with the strongest first: every attack weakens the defender.`:''}`),a:g?'show':'',v:g?g.t:'',l:L('Ver objetivo','View goal')};
 }
 function renderAdv(){const el=$('#adv');if(!G||G.over){el.innerHTML='';return}
- if(advOff){el.innerHTML='<button class="mini" data-a="advon">Mostrar guia</button>';return}
- const a=advice();el.innerHTML=`<div class="box"><span class="t">${a.t}</span>${a.a?`<button class="btn" data-a="${a.a}" data-v="${a.v}">${esc(a.l)}</button>`:''}<button class="lk" data-a="advoff">Esconder</button></div>`}
+ if(advOff){el.innerHTML=`<button class="mini" data-a="advon">${L('Mostrar guia','Show guide')}</button>`;return}
+ const a=advice();el.innerHTML=`<div class="box"><span class="t">${a.t}</span>${a.a?`<button class="btn" data-a="${a.a}" data-v="${a.v}">${esc(a.l)}</button>`:''}<button class="lk" data-a="advoff">${L('Esconder','Hide')}</button></div>`}
+function setLang(l){
+ LANG=l;try{localStorage.setItem('lusitania-lang',l)}catch(e){}
+ langAttrs();
+ if(!$('#start').hidden)startScreen();
+ if(G){closeModal();render();hint(hover)}
+}
+function langAttrs(){
+ if(document.documentElement)document.documentElement.lang=LANG;
+ const at=(id,k,v)=>{const e=$(id);if(e&&e.setAttribute)e.setAttribute(k,v)};
+ at('#zinB','aria-label',L('Aproximar','Zoom in'));at('#zoutB','aria-label',L('Afastar','Zoom out'));at('#homeB','aria-label',L('Centrar na capital','Centre on the capital'));
+ at('#closeB','aria-label',L('Fechar','Close'));at('#nname','aria-label',L('O teu nome','Your name'));at('#nname','placeholder',L('O teu nome','Your name'));
+ at('#revB','title',L('Tecla M','M key'));
+}
 function helpModal(){
+ if(LANG==='en')return helpModalEn();
  modal(`<h2>Como se joga</h2>
  <p><b>Objetivo:</b> controlar 40% de todas as cidades do mapa (pelo menos 15), ou ter a maior pontuação no ano 1143. Cada turno são 5 anos.${G&&G.endless?` Nesta partida a Idade das Trevas não acaba: não há data final${G.noWin?'':`, e também vences ao reunir ${RELWIN} relíquias`}.`:''}</p>
  <p><b>Relíquias</b> (só na Idade das Trevas sem fim): losangos dourados no mapa. Leva qualquer unidade até lá para a recolher: cada relíquia dá +2 ouro, +1 ciência por turno e pontos. Quem conquista uma capital leva metade das relíquias desse povo.</p>
@@ -1280,6 +1371,34 @@ function helpModal(){
  <li>Deixa sempre uma unidade dentro de cada cidade: uma cidade vazia é conquistada sem combate.</li>
  <li>Para atravessar o mar perto da costa precisas de Navegação; para o mar alto (Açores, Madeira) precisas de Cartografia.</li></ul>
  <p class="sub">Teclas: Enter termina o turno, Espaço salta a unidade, F fortifica, B funda cidade, Esc cancela a seleção, setas e +/− movem e aproximam o mapa.</p>`);
+}
+function helpModalEn(){
+ modal(`<h2>How to play</h2>
+ <p><b>Goal:</b> control 40% of all the cities on the map (at least 15), or have the highest score in the year 1143. Each turn is 5 years.${G&&G.endless?` In this game the Dark Age never ends: there is no end date${G.noWin?'':`, and you also win by collecting ${RELWIN} relics`}.`:''}</p>
+ <p><b>Relics</b> (endless Dark Age only): gold diamonds on the map. Move any unit onto one to collect it: each relic gives +2 gold, +1 science per turn and points. Whoever takes a capital carries off half of that people's relics.</p>
+ <p><b>Holy See:</b> the Pope, in Rome, never declares war. Every 50 years he blesses the Christian people at peace with him that holds the most relics (gold and a unit). Whoever attacks the Holy See is excommunicated, and other Christian kingdoms may declare war on them.</p>
+ <p><b>Reveal map</b> (button at the top or M key): shows the whole map and everyone's units; press again to bring back the fog.</p>
+ <h3 class="cz" style="margin-top:14px">Each turn</h3>
+ <ol><li><b>Cities:</b> each city builds one thing at a time. Click a city (or pick it in the panel's list) and choose a unit or building.</li>
+ <li><b>Units:</b> select a unit; the highlighted hexes are where it can get to this turn. Click a destination to move (distant destinations carry on over the next turns).</li>
+ <li><b>Attack:</b> hexes with a red outline hold enemies you can attack. Hover over them to see the expected damage. Every attack costs both sides health; a unit dies only when it reaches 0, so attack several times or with several units. Units that stay put recover health, faster inside your cities. A city with no defender is taken by moving into it.</li>
+ <li><b>End turn</b> (Enter): cities grow and build, and the other peoples play.</li></ol>
+ <p>The guide at the top of the map always tells you the next step.</p>
+ <h3 class="cz" style="margin-top:14px">Map symbols</h3>
+ <div class="leg">
+ <span><i style="background:${FD[G?G.player:'por'].col}"></i></span><span>Round token: a unit, in its people's colour. The drawing shows its type (house = settlers, spear, bow, horseshoe = cavalry, shield = legionaries, wheel = onager).</span>
+ <span><i style="background:#fff;width:12px;height:12px"></i></span><span>White dot on the token: the unit is still waiting for orders this turn.</span>
+ <span><i style="background:transparent;border-color:#f1e6cc;border-top-color:transparent"></i></span><span>Pale arc under the token: fortified unit (+25% defence).</span>
+ <span><i style="border-radius:3px;background:#a49d90"></i></span><span>Building with battlements: a city. The number is its population; pale outline = walls; pale dot = capital. Grey = independent romanized city.</span>
+ <span><i style="border-radius:3px;background:transparent;border-color:#ff4b3e"></i></span><span>Red outline: an enemy the selected unit can attack.</span>
+ <span><i style="border-radius:2px;background:#f4c542;transform:rotate(45deg) scale(.8)"></i></span><span>Gold diamond with a cross: a sacred relic waiting to be collected.</span>
+ </div>
+ <h3 class="cz" style="margin-top:14px">Tips</h3>
+ <ul><li>Cities grow with food; grassland and coast give food, hills and forests give production.</li>
+ <li>Hills, forests and mountains give a defence bonus. Fortify the units that guard your borders.</li>
+ <li>Always keep a unit inside every city: an empty city is taken without a fight.</li>
+ <li>To cross the sea near the coast you need Navigation; for the open sea (the Azores, Madeira) you need Cartography.</li></ul>
+ <p class="sub">Keys: Enter ends the turn, Space skips a unit, F fortifies, B founds a city, M reveals the map, Esc clears the selection, arrows and +/− move and zoom the map.</p>`);
 }
 /* pan, zoom, pinch */
 const ptr=new Map();let drag=null,pinch=null;
@@ -1311,10 +1430,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>redraw());
 
 /* ---------- boot ---------- */
 window.claude?.hot?.snapshot?.(()=>G&&!NET.on?{g:ser()}:{});
+langAttrs();
 const boot=d=>{resize();if(d&&d.g){try{deser(d.g);begin();return}catch(e){}}startScreen()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 netInit();
-window.__lus={NET,netInit,newGame:(id,hs)=>newGame(id,hs),endTurn,continueGame,checkEnd,setOpt:(e,r)=>{endless=e;revealOpt=r},ser:()=>ser(),deser:d=>deser(d),get G(){return G},T,aiTurn,PLAY,ui:{clickTile,hint,helpModal,draw,advice,reach,act,nextUnit,selUnit}};
+window.__lus={setLang,get LANG(){return LANG},NET,netInit,newGame:(id,hs)=>newGame(id,hs),endTurn,continueGame,checkEnd,setOpt:(e,r)=>{endless=e;revealOpt=r},ser:()=>ser(),deser:d=>deser(d),get G(){return G},T,aiTurn,PLAY,ui:{clickTile,hint,helpModal,draw,advice,reach,act,nextUnit,selUnit}};
 }
 </script>
 </body>

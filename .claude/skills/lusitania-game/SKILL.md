@@ -5,7 +5,7 @@ description: How to change, test and publish Lusitania, the single-file HTML can
 
 # Lusitania: working on the game
 
-Lusitania is a turn-based strategy game in one file, `index.html`, with no build step and no dependencies. All in-game text is European Portuguese (pt-PT). It has two modes:
+Lusitania is a turn-based strategy game in one file, `index.html`, with no build step and no dependencies. In-game text is bilingual: European Portuguese (pt-PT) and English, switched by the player. It has two modes:
 - **Solo:** the player against the computer, saved in the browser's localStorage.
 - **Online:** real players take turns, through the claude.ai artifact database. Every people nobody picked is played by the computer.
 
@@ -35,6 +35,7 @@ The script is split by comment headers like `/* ---------- combat ---------- */`
 - **Turn order.** `endTurn` processes `G.cur`, hands over to the next living human, and only after the last human runs the AI peoples, events and the year change. Solo mode is the same with one human.
 - **Changing the map invalidates saves.** Tile indices change whenever the polygons, islets, `COLS`, `ROWS`, `LON0` or `LAT1` change. When that happens, bump `SAVEK` and the `v` number in `newGame` / `ser` / the check in `deser` / `loadSave`. Otherwise old saves load as garbage.
 - **Escape everything that reaches HTML.** Anything that goes into `innerHTML` and could come from saved state, the online database or player names goes through `esc()`. Online state is written by other players, so treat it as untrusted.
+- **Two languages.** All player-facing text exists in Portuguese and English. Write UI text as `L('pt…','en…')`. Write chronicle entries as `log(()=>L(`pt…`,`en…`),imp)`: `log` runs the function in both languages and stores `{pt,en}`, so each player reads the log in their own language (show entries with `tx(m)`). Data text (`FD` lead/trait/uu, `UT`, `BT`, `TECH`, `UDESC`, `TERN`) is Portuguese with English getters set up right after `TBY`; add the English there. Stored names stay Portuguese: show faction names through `fname()` / `trN()`, relic names through `relTx()`, and region labels through `LBL_EN`. Static HTML uses `data-l="pt"` / `data-l="en"` pairs. Never declare a local variable named `L` in a function that calls `L()`.
 - **Portuguese text.** People names are plural ("Ostrogodos", "Anglo-Saxões"), so sentences with the people as subject get the verb wrong ("Ostrogodos responde"). Write messages as noun phrases instead: "Relíquia recolhida por X", "Apelo do Papa: guerra de X contra Y".
 - **Online documents are capped at 256 KiB.** `netPush` splits the saved state into 90,000-character chunks over two alternating slots (`games/<id>/st/<slot>_<k>`) and writes the game document last. Keep that order: chunks first, then the version bump.
 

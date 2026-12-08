@@ -20,7 +20,7 @@ for (let i = 0; i < turns; i++) {
   L.aiTurn(G().player);
   for (const c of G().cities) if (c.own === G().player && !c.build) c.build = { k: 'u', id: 'lanceiros' };
   L.endTurn();
-  if (re) for (const l of G().log.slice(0, 30)) { const s = l.y + ' ' + l.m; if (re.test(s) && !seen.has(s)) { seen.add(s); hits.push(s); } }
+  if (re) for (const l of G().log.slice(0, 30)) { const s = l.y + ' ' + (typeof l.m === 'string' ? l.m : l.m.pt + ' | ' + l.m.en); if (re.test(s) && !seen.has(s)) { seen.add(s); hits.push(s); } }
   if (i % 40 === 0) {
     const g = G(), alive = Object.keys(g.fac).filter(f => g.fac[f].alive);
     console.log(g.year, 'cities', g.cities.length, 'units', g.units.length, '|', alive.map(f => f + ':' + g.cities.filter(c => c.own === f).length).join(' '));
