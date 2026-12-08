@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lusitania</title>
+<meta name="claude:search" content="Lusitania is a turn-based strategy game in the style of Civilization, set on a hex map of the Iberian Peninsula, Gaul, Italy, Greece, the Balkans and North Africa from 409 AD. Players lead Lusitanians (who become Portugal), Suebi, Visigoths, Vandals, Romans, Franks, Moors or Ostrogoths: found cities, research techs, build armies and conquer romanized cities, through historical events up to the Reconquista. Painted terrain map in a Pompeian-red frame, text in Portuguese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a strategy game in a Roman-fresco housing
+   IDEA a painted itinerary map of the late-Roman Mediterranean, framed like a Pompeian wall
+   PICTURE the live hex map: terrain, borders in faction colours, walled cities and unit tokens
+   COLOUR Pompeian red #8e2b21 frame, umber #221915 panels, ivory #f1e6cc ink, lapis #2f5ea8 for actions
+   TYPE Cinzel (Roman capitals) + Alegreya Sans
+   LAYOUT map fills the screen; red bar on top; panel right on a laptop, bottom sheet on a phone */
+:root{color-scheme:dark;--red:#8e2b21;--red2:#a9372a;--umb:#221915;--umb2:#2d221c;--line:#4b3b30;--ivo:#f1e6cc;--mut:#c4b394;--lap:#2f5ea8;--lap2:#3c70c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#14100d;color:var(--ivo);font:16px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.01em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px;height:100%}
+header{grid-column:1/-1;background:var(--red);display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 16px;border-bottom:3px solid #5b1912}
+header .brand{font-size:22px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.sw{width:14px;height:14px;border-radius:3px;border:2px solid #f1e6cc;flex:none}
+.stat{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat b{font-weight:700}
+.stat small{color:#f3d6c9;font-size:14px}
+header .sp{flex:1}
+.hb{background:#6e1f17;border:1px solid #c45a49;border-radius:6px;padding:6px 12px;min-height:38px}
+.hb:hover{background:#7e271d}
+.hb:focus-visible,.btn:focus-visible{outline:2px solid var(--ivo);outline-offset:2px}
+#stage{position:relative;overflow:hidden;background:#10202c;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(34,25,21,.92);font-size:22px;font-weight:700}
+#hint{position:absolute;left:12px;bottom:12px;max-width:min(520px,calc(100% - 200px));background:rgba(34,25,21,.92);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;pointer-events:none}
+#hint:empty{display:none}
+#adv{position:absolute;left:68px;right:14px;top:12px;display:flex;justify-content:center;pointer-events:none}
+#adv .box{pointer-events:auto;background:rgba(241,230,204,.97);color:#2a1d16;border-radius:10px;border:2px solid #8e2b21;padding:8px 10px 8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;max-width:680px;box-shadow:0 3px 0 rgba(0,0,0,.35);font-size:15px}
+#adv .box b{color:#8e2b21}
+#adv .box .t{flex:1 1 260px}
+#adv .btn{color:#fff;min-height:40px}
+#adv .lk{background:none;border:0;color:#6b4a3a;font-size:14px;text-decoration:underline;min-height:40px;padding:0 4px}
+#adv .mini{pointer-events:auto;background:rgba(241,230,204,.95);color:#2a1d16;border:2px solid #8e2b21;border-radius:8px;min-height:40px;padding:4px 12px;font-weight:700}
+.leg{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.leg i{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #1a1410;position:relative}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--ivo);color:#2a1d16;font-weight:700;padding:8px 14px;border-radius:8px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+#endT{position:absolute;right:14px;bottom:14px;background:var(--red2);border:2px solid #f1e6cc;border-radius:10px;padding:12px 20px;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:17px;box-shadow:0 4px 0 #4d150f}
+#endT:hover{background:#b9402f}
+#endT.wait{opacity:.55}
+#onl input{background:var(--umb2);border:1px solid var(--line);border-radius:8px;color:inherit;padding:9px 11px;font:inherit;min-width:180px}
+.lob{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--umb2)}
+.lch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#endT small{display:block;font-family:'Alegreya Sans',sans-serif;font-weight:500;font-size:13px}
+aside{background:var(--umb);border-left:3px solid #5b1912;overflow-y:auto;padding:14px 16px 24px}
+aside h2{font-size:21px;line-height:1.1}
+aside h3{font-size:15px;margin:16px 0 6px;color:var(--mut)}
+.sub{color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{background:var(--lap);border:1px solid var(--lap2);border-radius:7px;padding:8px 12px;min-height:40px;font-weight:700}
+.btn:hover{background:var(--lap2)}
+.btn.q{background:var(--umb2);border-color:var(--line);font-weight:500}
+.btn.q:hover{background:#3a2c24}
+.btn.r{background:var(--red);border-color:#c45a49}
+.btn:disabled{opacity:.45;cursor:default}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin-top:8px}
+.kv span:nth-child(odd){color:var(--mut)}
+.bar{height:8px;background:#3a2c24;border-radius:4px;overflow:hidden;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:var(--ivo)}
+.bar.f i{background:#8fbf4a}.bar.p i{background:#d58b3a}.bar.s i{background:#5f9be0}
+.opts{display:grid;gap:4px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:left;background:var(--umb2);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-height:44px}
+.opt:hover{background:#3a2c24}
+.opt.on{border-color:var(--ivo);background:#3d2f26}
+.opt:disabled{opacity:.4;cursor:default}
+.opt small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.opt .n{white-space:nowrap;color:var(--mut);font-size:14px}
+.clist{display:grid;gap:4px}
+.log{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:5px}
+.log li{border-left:3px solid var(--line);padding-left:8px}
+.log li b{color:var(--mut);font-weight:500;white-space:nowrap}
+#modal{position:fixed;inset:0;background:rgba(10,7,5,.66);display:grid;place-items:center;padding:16px;z-index:20}
+#modal[hidden]{display:none}
+.card{background:var(--umb);border:2px solid var(--red);border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow-y:auto;padding:20px 22px;position:relative}
+.card h2{font-size:26px;margin-bottom:8px;padding-right:44px}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--umb2);font-size:20px}
+.tt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.news p{margin:6px 0;border-left:3px solid var(--red2);padding-left:10px}
+#start{position:fixed;inset:0;z-index:15;display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);pointer-events:none}
+#start[hidden]{display:none}
+#start .pan{pointer-events:auto;background:var(--umb);border-right:4px solid var(--red);overflow-y:auto}
+.sband{background:var(--red);padding:26px 26px 22px}
+.sband h1{font-size:clamp(40px,7vw,60px);line-height:1.02}
+.sband p{margin:8px 0 0;font-size:17px;max-width:60ch}
+.sbody{padding:20px 26px 32px}
+.sbody h2{font-size:22px;margin:4px 0 10px}
+.sbody h3{font-size:17px;margin:22px 0 6px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.pick{text-align:left;background:var(--umb2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:3px}
+.pick:hover{background:#382a22}
+.pick.on{border-color:var(--ivo);background:#3d2f26}
+.pick .cz{font-size:17px;display:flex;align-items:center;gap:8px}
+.pick small{color:var(--mut);font-size:14px;line-height:1.35}
+.srow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.srow .btn{font-size:17px;padding:10px 18px}
+.hist p,.hist li{font-size:16px;max-width:68ch}
+.hist ul{padding-left:20px;margin:6px 0}
+.hist li{margin:5px 0}
+.how{padding-left:20px;margin:6px 0}
+@media(max-width:760px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+aside{border-left:0;border-top:3px solid #5b1912;max-height:38vh}
+header{gap:4px 12px;padding:6px 12px}
+header .brand{font-size:18px}
+#hint{max-width:calc(100% - 24px);bottom:76px}
+#start{grid-template-columns:minmax(0,1fr);grid-template-rows:22vh minmax(0,1fr)}
+#start .pan{grid-row:2;border-right:0;border-top:4px solid var(--red)}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <span class="brand cz">Lusitania</span>
+  <span class="chip" id="hFac"></span>
+  <span class="stat" id="hYear"></span>
+  <span class="stat" id="hGold"></span>
+  <span class="stat" id="hSci"></span>
+  <span class="stat" id="hRel" hidden></span>
+  <span class="stat" id="hNet" hidden></span>
+  <span class="sp"></span>
+  <button class="hb" data-a="reveal" id="revB" title="Tecla M">Revelar mapa</button>
+  <button class="hb" data-a="tech">Tecnologia</button>
+  <button class="hb" data-a="diplo">Diplomacia</button>
+  <button class="hb" data-a="help">Ajuda</button>
+  <button class="hb" data-a="menu">Menu</button>
+</header>
+<main id="stage">
+  <canvas id="cv"></canvas>
+  <div id="zoom"><button data-a="zin" aria-label="Aproximar">+</button><button data-a="zout" aria-label="Afastar">−</button><button data-a="home" aria-label="Centrar na capital" style="font-size:15px">⌂</button></div>
+  <div id="hint"></div>
+  <div id="adv"></div>
+  <div id="toast"></div>
+  <button id="endT" data-a="end">Terminar turno<small id="endS"></small></button>
+</main>
+<aside id="side"></aside>
+</div>
+
+<div id="modal" hidden><div class="card"><button class="x" data-a="close" aria-label="Fechar">✕</button><div id="mb"></div></div></div>
+
+<div id="start">
+ <div class="pan">
+  <div class="sband">
+   <h1>Lusitania</h1>
+   <p>Da Hispânia romana aos reinos da Reconquista. Ano 409 d.C.: o Império do Ocidente vacila, os povos germânicos atravessam os Pirenéus e o Norte de África espera a sua vez. Escolhe um povo e governa-o até 1143, ou para sempre, numa Idade das Trevas sem fim.</p>
+  </div>
+  <div class="sbody">
+   <h2>Modo de jogo</h2>
+   <div class="srow" id="modes" style="margin-top:6px;margin-bottom:14px"></div>
+   <h2>Escolhe o teu povo</h2>
+   <div class="picks" id="picks"></div>
+   <h3 style="margin-top:16px">Dificuldade</h3><div class="srow" id="diffs" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px">Duração</h3><div class="srow" id="durs" style="margin-top:6px"></div>
+   <h3 style="margin-top:12px">Mapa</h3><div class="srow" id="maps" style="margin-top:6px"></div>
+   <div class="srow" id="solo"><button class="btn r" id="goBtn" data-a="start">Começar</button><button class="btn q" id="contBtn" data-a="cont" hidden>Continuar jogo guardado</button></div>
+   <div id="onl" hidden>
+    <h3 style="margin-top:18px">Jogo online, à vez</h3>
+    <p class="sub">Escolhe o povo e as opções acima, cria o jogo e diz aos outros jogadores para abrirem esta página e entrarem. Cada um joga o seu turno quando puder; quando todos terminam, o computador joga os outros povos e começa o ano seguinte. Para gravar turnos é preciso acesso de edição a esta página.</p>
+    <div class="srow" style="align-items:center;margin-top:8px"><input id="nname" maxlength="24" placeholder="O teu nome" aria-label="O teu nome"><button class="btn" id="ncBtn" data-a="ncreate">Criar jogo online</button></div>
+    <div id="online"></div>
+   </div>
+   <h3>Como se joga</h3>
+   <ul class="how">
+    <li>Clica numa unidade para a selecionar e depois no destino para a mover. Mover contra um inimigo é atacar: cada ataque tira vida aos dois lados e o mapa mostra o dano previsto antes de atacares.</li>
+    <li>Colonos fundam cidades (tecla B). As cidades crescem com comida, produzem unidades e edifícios e geram ouro e ciência.</li>
+    <li>As cidades romanizadas independentes estão em toda a parte: conquista-as para crescer.</li>
+    <li>Ilhas: Canárias, Malta, Chipre, Baleares e as Ilhas Britânicas alcançam-se pela costa com Navegação; Açores e Madeira ficam em mar alto e precisam de Cartografia.</li>
+    <li>Vitória: controlar 40% de todas as cidades (pelo menos 15), ou ter a maior pontuação em 1143. Na Idade das Trevas sem fim não há data final: reúne 12 relíquias sagradas ou conquista o mapa.</li>
+    <li>A Santa Sé, em Roma, abençoa os povos cristãos em paz com ela e excomunga quem a ataca.</li>
+    <li>Teclas: Enter termina o turno, Espaço salta a unidade, F fortifica, setas movem o mapa.</li>
+   </ul>
+   <div class="hist">
+    <h3>A península depois de Roma</h3>
+    <p>Durante o domínio romano (a partir de 218 a.C.), a população local foi progressivamente integrada na Hispânia; após a queda de Roma, chegaram povos germânicos e, mais tarde, muçulmanos, que se misturaram ou governaram sobre a população ibérica já romanizada.</p>
+    <h3>Durante o domínio romano (a partir de 218 a.C.)</h3>
+    <ul>
+     <li><b>População local romanizada:</b> Iberos, celtas, celtiberos, lusitanos e outros povos adaptaram-se à cultura romana após resistências como a dos lusitanos liderados por Viriato.</li>
+     <li><b>Mudanças na sociedade:</b> O território dividiu-se em províncias como a Lusitânia, a Tarraconense e a Bética. Surgiram cidades, estradas e pontes, e o latim tornou-se a língua comum.</li>
+     <li><b>Presença romana:</b> Colonos, militares, comerciantes e administradores de Roma fixaram-se na península e misturaram-se com os habitantes locais.</li>
+    </ul>
+    <h3>Pós-romanos (após o século V d.C.)</h3>
+    <ul>
+     <li><b>Povos germânicos ("bárbaros"):</b> Com o enfraquecimento do Império Romano, chegaram os suevos, os visigodos, os vândalos e os alanos.</li>
+     <li><b>Reinos suevo e visigodo:</b> Os suevos estabeleceram um reino no noroeste peninsular e os visigodos acabaram por dominar grande parte da península. A maioria da população continuou a falar latim vulgar e a manter costumes romanos e cristãos, enquanto a elite germânica governava.</li>
+     <li><b>Povos muçulmanos (a partir de 711):</b> Grupos vindos do Norte de África (mouros, árabes e berberes) ocuparam grande parte da península durante séculos. Influenciaram a agricultura, as cidades, a língua e a cultura, convivendo com populações cristãs e judaicas.</li>
+     <li><b>Reinos cristãos da Reconquista:</b> A partir do norte, formaram-se reinos cristãos — como Leão, Castela, Navarra, Aragão e, mais tarde, Portugal — que avançaram para sul ao longo de vários séculos.</li>
+    </ul>
+    <p class="sub">No jogo: a queda do Ocidente chega em 476, Justiniano reconquista África em 533, Leovigildo enfrenta os suevos em 585, os Omíadas atravessam o estreito em 711, as Astúrias erguem-se em 722, Navarra em 824, os Anglo-Saxões desembarcam na Britânia em 449, Pepino doa ao Papa as terras de Ravena em 756, Carlos Magno é coroado em Roma em 800, o Condado Portucalense nasce em 868 e o Reino de Portugal em 1139. Os nomes das regiões no mapa mudam com o tempo.</p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const SQ3=Math.sqrt(3),KX=0.743,LON0=-32,LAT1=59.4,S=0.2766,COLS=104,ROWS=78,N=COLS*ROWS;
+let sd=4090211;const srnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const R=Math.random;
+const P=s=>s.trim().split(/\s+/).map(p=>p.split(',').map(Number));
+
+/* ---------- geography ---------- */
+const EU=P("1.8,50.95 1.5,50.2 0.2,49.7 -1.2,49.4 -1.6,49.7 -1.6,48.7 -3,48.8 -4.8,48.4 -4.3,47.8 -2.5,47.3 -2.2,46.8 -1.2,46 -1.2,44.7 -1.5,43.5 -3.8,43.45 -5.8,43.6 -8,43.75 -9.3,43.1 -8.9,42 -8.8,41 -9.4,39.4 -9.5,38.7 -8.8,38 -8.95,37 -7.4,37.2 -6.3,36.8 -5.6,36 -4.4,36.7 -2.1,36.7 -0.8,37.6 0.2,38.7 -0.3,39.5 0.9,41 2.2,41.4 3.2,42 3.1,43 4.5,43.4 5.4,43.25 7.3,43.7 8.9,44.4 10.2,43.9 10.5,42.9 12.2,41.8 13.8,41.2 14.3,40.7 15.6,40 15.65,38 16.6,38.4 17.1,39 16.6,39.6 17.2,40.4 18.5,40.1 18,40.6 16.9,41.1 15.9,41.6 14.7,42.1 13.6,43.5 12.3,44.5 12.3,45.4 13.6,45.7 13.9,44.8 14.5,45.3 15.9,43.6 17.6,43 18.5,42.4 19.4,41.8 19.5,40.9 19.3,40.4 20,39.6 20.7,38.9 21.1,38.3 21.3,37.6 21.7,36.8 22.4,36.4 23.1,36.5 23,37.6 23.7,37.9 24.1,38.3 22.9,39.3 22.6,40.5 23.9,40 24.5,40.9 26,40.8 26.6,40.4 27.5,40.9 29,41 29.1,41.2 28,42 27.9,43.2 28.6,44.2 29.7,45.2 30.1,46 30.7,46.5 31.5,46.6 32.5,46.1 33.6,46.2 32.5,45.4 33.6,44.5 34.5,44.7 35.5,45.1 36,45.3 36,60 28,60 28,59.5 24.7,59.45 23.5,59.25 23.4,58.9 23.6,58.4 24.4,58.3 24.3,57.3 23.9,57 23.1,57 22.6,57.6 21.6,57.5 21,56.5 21.1,55.7 20.6,55 19.9,54.9 19.4,54.4 18.6,54.4 18.3,54.8 16.5,54.5 14.6,53.95 13.4,54.4 12,54.2 11,54 10.9,54.4 10,54.5 9.9,54.9 9.6,55.5 10.3,56.3 10.9,56.4 10.4,56.6 10.3,57.2 10.6,57.75 9.5,57.2 8.6,57.1 8.1,56.6 8.2,55.5 8.6,54.9 8.9,54.1 8.2,53.6 7,53.4 6,53.45 5,53.3 4.7,52.9 4.5,52.2 3.6,51.45 2.5,51.1");
+const AN=P("26.2,40.05 26.7,39.4 26.8,38.7 27.1,38.4 26.3,38.25 27.3,37.6 27.2,37 28,36.6 29,36.6 30.1,36.3 30.6,36.85 31.5,36.6 32.5,36.1 33.6,36.2 34.6,36.8 36,36.6 36,41.9 35.1,42.05 33.3,42 31.5,41.2 30.1,41.15 29.2,41.2 29.1,40.95 27.5,40.4 26.4,40.3");
+const AF=P("-13.5,27 -13.2,27.6 -12.9,27.95 -12.1,28.1 -11.1,28.7 -10.2,29.3 -9.85,29.8 -9.6,30.4 -9.8,31.5 -8.5,33.1 -7.6,33.6 -6.8,34.05 -6.2,35.2 -5.9,35.8 -5.3,35.9 -4,35.2 -2.9,35.3 -1.3,35.3 -0.6,35.75 0.1,35.9 1.5,36.6 3,36.8 5,36.8 6.6,37.05 8.6,36.95 9.8,37.35 10.3,36.85 11.05,37.1 10.5,36.4 11.1,35.2 10,34.2 11.2,33.2 12.5,32.85 13.2,32.95 15.2,32.3 15.5,31.6 17.5,31 19,30.3 20,31 20.1,32.1 21.5,32.95 23,32.6 25,31.8 27,31.3 29,30.95 29.9,31.25 30.1,31.2 31,31.55 31.9,31.3 32.5,31.1 33.6,31.15 34.3,31.35 34.7,31.8 34.95,32.7 35.1,33.1 36,33.2 36,27");
+const GB=P("1.4,51.15 1.4,51.4 0.9,51.55 0.9,51.8 1.75,52.5 1.7,52.8 0.5,52.95 0.3,53.4 0.1,53.6 -0.1,54.1 -1.1,54.6 -1.5,55 -1.6,55.6 -2,55.8 -2.6,56 -2.7,56.3 -2.5,56.6 -2,57.15 -1.8,57.5 -2,57.7 -3.3,57.7 -4,57.6 -3.1,58 -3,58.6 -4.4,58.6 -5,58.6 -5.3,58.2 -5.7,57.8 -5.6,57.3 -5.8,56.8 -5.5,56.4 -5.6,55.7 -5,55.7 -4.9,55.2 -5.1,54.8 -4.4,54.8 -3.4,54.95 -3.4,54.6 -3.1,54.1 -2.9,53.6 -3,53.4 -3.4,53.35 -4.6,53.3 -4.4,52.9 -4.1,52.5 -4.1,52 -5.2,51.8 -4.2,51.6 -3.2,51.45 -2.7,51.6 -3.1,51.2 -4.2,51.2 -4.6,51 -5,50.6 -5.7,50.05 -5.1,50 -4.2,50.35 -3.5,50.6 -2.5,50.6 -1.9,50.7 -1,50.8 0.2,50.75 1,50.95");
+const ISL=["12.4,37.8 13.4,38.2 15.6,38.3 15.1,37.4 15.1,36.65 14.3,36.75 12.6,37.6","8.4,39.05 8.15,40.6 8.8,41.25 9.8,41.05 9.65,39.2 9,38.9","8.55,41.4 9.4,41.35 9.55,43.05 8.6,42.5","2.3,39.55 3.5,39.95 3.3,39.25 2.7,39.35","23.5,35.65 26.35,35.35 26.2,34.9 23.6,35.15","32.3,34.7 33,34.6 34,34.95 34.6,35.7 33.9,35.4 32.9,35.4 32.3,35.1","-6,53.9 -6.2,53.3 -6,52.95 -6.3,52.2 -7,52.1 -8.3,51.8 -9.8,51.45 -10.3,51.9 -9.9,52.3 -9.7,52.6 -9.3,53.2 -10.1,53.5 -9.9,54.2 -8.6,54.3 -8.8,54.65 -8.3,55.2 -7.3,55.35 -6.2,55.2 -5.6,54.6 -5.5,54.3","11.1,55.3 12.1,54.95 12.6,55.6 12.5,56.1 11.4,55.95","9.8,55.45 10.1,55.05 10.8,55.1 10.7,55.55","12.9,55.35 14.2,55.4 14.4,56 16,56.2 16.5,57 16.6,57.9 16.9,58.6 18.2,59 19,60 4.8,60 5.3,59 5.7,58.6 6.6,58.05 8.1,58.1 9.5,58.9 10.6,59.3 11.2,59 11.6,58.2 12,57.4 12.6,56.4 12.4,56.2"].map(P);
+const LANDP=[EU,AN,AF,GB,...ISL];
+/* small islands: the tile nearest each point becomes land */
+const ISLETS=P("-25.7,37.8 -25.25,37.8 -25.1,36.97 -27.2,38.7 -28,39.05 -28,38.65 -28.3,38.45 -28.7,38.57 -31.2,39.45 -17.1,32.75 -16.8,32.72 -16.35,33.07 -13.6,29.05 -14,28.4 -13.9,28.7 -15.6,27.95 -16.6,28.3 -16.3,28.5 -17.2,28.1 -17.85,28.65 -18,27.75 14.4,35.9 28,36.2 26.3,39.2 26,38.4 26.8,37.75 19.85,39.6 20.55,38.2 25.45,37.05 25.25,39.9 23.8,38.5 23.4,38.85 1.4,38.95 4,39.95 10.3,42.78 -4.5,54.25 -6.6,58.2 -7,57.7 -6.2,57.35 -6,56.45 -6.2,55.8 -3.1,59 18.5,57.5 14.9,55.15 22.5,58.4");
+const MTN=[
+ {p:"-1.8,43 0.5,42.7 3,42.5"},{p:"-7.2,43 -4.5,43.1 -3.5,43.05"},{p:"-7.6,40.3 -5.5,40.4 -3.5,40.9"},{p:"-5,36.95 -3.2,37.05 -2,37.3"},
+ {p:"5.9,44.1 7,45.2 7.6,45.9 10,46.4 13.6,46.4"},{p:"8.6,44.4 11.5,43.9 13.4,42.4 15.4,40.6 16.1,39.1"},{p:"14.8,45.4 17,44 19.4,42.6"},
+ {p:"20.4,40.6 21.6,39 22,37.6"},{p:"22.5,43.2 24.5,42.8 26.4,42.75"},{p:"23.6,41.75 25.4,41.5"},{p:"-8.7,31.1 -6.2,31.8 -4.2,32.5"},
+ {p:"-5.2,33.1 -3.6,34"},{p:"-5.3,35.1 -3.6,35.05"},{p:"0.2,35.4 3.5,36.3 7.5,36.4"},{p:"6,35.2 7.6,35.3"},{p:"14.95,37.75 15,37.7"},
+ {p:"2.6,45.6 3.4,44.6",h:1},{p:"7,48.8 7.3,48",h:1},{p:"-8,42.3 -6.5,42.1",h:1},{p:"27,39.5 29.5,39",h:1},
+ {p:"-5.3,56.7 -4.3,57.2 -3.4,57"},{p:"30.5,37.3 33.5,37.1 35.5,37.6"},{p:"19,49.3 22.5,49 24.5,48 25.8,47 26,45.6 24,45.4 22.5,45.2"},
+ {p:"-2.3,53.3 -2.4,54.7",h:1},{p:"-3.9,51.9 -3.8,52.9",h:1},{p:"6.8,58.9 8.6,59.3",h:1},{p:"32.9,34.95 33,34.9",h:1}
+].map(m=>({h:m.h,p:P(m.p)}));
+function inPoly(x,y,p){let a=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)a=!a}return a}
+function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx-px,y=ay+t*dy-py;return Math.sqrt(x*x+y*y)}
+const NG=[];for(let i=0;i<900;i++)NG.push(srnd());
+function noise(c,r){const x=c/4,y=r/4,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,g=(a,b)=>NG[(b%30)*30+(a%30)],sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return(g(x0,y0)*(1-sx)+g(x0+1,y0)*sx)*(1-sy)+(g(x0,y0+1)*(1-sx)+g(x0+1,y0+1)*sx)*sy}
+
+const DEEP=0,COAST=1,GRASS=2,PLAINS=3,FOREST=4,HILLS=5,MOUNT=6,DESERT=7;
+const TERN=['Mar alto','Águas costeiras','Prado','Planície','Floresta','Colinas','Montanha','Deserto'];
+const YLD=[[0,0,0],[1,0,2],[2,0,1],[1,1,1],[1,2,0],[1,2,0],[0,1,0],[0,1,0]];
+const MOVC=[99,1,1,1,2,2,3,1];
+const DEFM=[1,.6,1,1,1.25,1.5,2,1];
+const TCOL=['#173f5c','#2a6a8a','#8fa653','#c3ab66','#4f6f36','#a38a58','#867868','#ddc38b'];
+
+const T=[];
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=SQ3*S*(c+.5*(r&1))+SQ3*S/2,y=S+1.5*S*r;T.push({i:T.length,c,r,x,y,lon:LON0+x/KX,lat:LAT1-y,ter:DEEP,land:false,v:.5})}
+const DIRS=[[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]],[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]]];
+const EDGE=[[0,1],[5,0],[4,5],[3,4],[2,3],[1,2]];
+const NB=T.map(t=>{const o=[];DIRS[t.r&1].forEach(([dc,dr],d)=>{const c=t.c+dc,r=t.r+dr;if(c>=0&&c<COLS&&r>=0&&r<ROWS)o.push([d,r*COLS+c])});return o});
+function hd(a,b){const A=T[a],B=T[b],ax=A.c-(A.r-(A.r&1))/2,bx=B.c-(B.r-(B.r&1))/2,dz=A.r-B.r,dx=ax-bx;return Math.max(Math.abs(dx),Math.abs(dz),Math.abs(dx+dz))}
+const RC=new Map();
+function ring(t,r){const k=t*8+r;let v=RC.get(k);if(v)return v;const seen=new Set([t]);let fr=[t];for(let d=0;d<r;d++){const nx=[];for(const a of fr)for(const[,b]of NB[a])if(!seen.has(b)){seen.add(b);nx.push(b)}fr=nx}v=[...seen];RC.set(k,v);return v}
+
+for(const t of T)t.land=LANDP.some(p=>inPoly(t.lon,t.lat,p));
+for(const[lo,la]of ISLETS){let b=0,bd=1e9;for(const t of T){const d=((t.lon-lo)*KX)**2+(t.lat-la)**2;if(d<bd){bd=d;b=t.i}}T[b].land=true}
+for(const t of T){
+ if(!t.land)continue;
+ const px=t.lon*KX,py=t.lat;let dm=9,hill=false;
+ for(const m of MTN)for(let k=0;k<m.p.length-1;k++){const d=segD(px,py,m.p[k][0]*KX,m.p[k][1],m.p[k+1][0]*KX,m.p[k+1][1]);if(m.h){if(d<.45)hill=true}else dm=Math.min(dm,d)}
+ const n=noise(t.c,t.r)*.7+noise(t.c*2.3+7,t.r*2.3+3)*.3,af=inPoly(t.lon,t.lat,AF);
+ let ter;
+ if(dm<.3)ter=MOUNT;
+ else if(dm<.62||hill||n>.76)ter=HILLS;
+ else if(af&&t.lon>29.6&&t.lon<32.4&&t.lat>29.4)ter=n>.5?PLAINS:GRASS;
+ else if(af&&(t.lat<31.7||(t.lat<32.5&&t.lon>14&&t.lon<20.6)||(t.lon>22.5&&t.lat<32.1)))ter=DESERT;
+ else if(n<.3||(t.lat>45.5&&n<.45)||(t.lat>47.5&&n<.55))ter=FOREST;
+ else ter=(af||t.lat<40.5)?(n>.46?PLAINS:GRASS):(n>.62?PLAINS:GRASS);
+ t.ter=ter;t.v=n;
+}
+{const d1=new Set();for(const t of T)if(!t.land&&NB[t.i].some(([,j])=>T[j].land))d1.add(t.i);
+ for(const t of T)if(!t.land&&(d1.has(t.i)||NB[t.i].some(([,j])=>d1.has(j))))t.ter=COAST;}
+const COASTAL=T.map(t=>t.land&&NB[t.i].some(([,j])=>!T[j].land));
+
+/* ---------- rules ---------- */
+const FD={
+ por:{n:'Lusitanos',col:'#1b3a8a',lead:'O conselho de Olisipo',trait:'Herdeiros de Viriato: +25% de defesa no próprio território; tornam-se Condado Portucalense em 868 e Reino de Portugal em 1139.',uu:{base:'milicia',n:'Guerrilheiros Lusitanos',a:3,d:3,m:2},tech:['arqueria','cristianismo']},
+ sue:{n:'Suevos',col:'#14a38b',lead:'Hermerico',trait:'Montanheses: +50% de defesa em colinas, florestas e montanhas.',uu:{base:'lanceiros',n:'Guerreiros Suevos',a:4,d:5},tech:['arqueria']},
+ vis:{n:'Visigodos',col:'#d0343f',lead:'Alarico',trait:'Federados: +25% de ataque em todas as unidades.',uu:{base:'cavalaria',n:'Gardingos',a:6,d:3},tech:['equitacao','ferraria']},
+ van:{n:'Vândalos',col:'#e47f1e',lead:'Gunderico',trait:'Saqueadores do mar: começam com Navegação, +1 ouro em águas costeiras e saque a dobrar.',uu:{base:'milicia',n:'Saqueadores',a:4,d:2},tech:['navegacao','cunhagem']},
+ rwo:{n:'Império do Ocidente',col:'#7f45a6',lead:'Honório',trait:'Império em declínio: muitas cidades e técnicas, mas −1 ouro por cidade além de cinco, e em 476 as províncias distantes revoltam-se.',uu:{base:'legionarios',n:'Comitatenses',a:6,d:6},tech:['ferraria','engenharia','cunhagem','cristianismo','taticas','navegacao']},
+ reo:{n:'Império do Oriente',col:'#d9b02f',lead:'Teodósio II',trait:'Nova Roma: +3 ouro na capital; Justiniano envia reforços em 533.',uu:{base:'cavalaria',n:'Catafractos',a:6,d:4},tech:['ferraria','equitacao','cunhagem','cristianismo','engenharia','navegacao']},
+ fra:{n:'Francos',col:'#6fb3e0',lead:'Clódio',trait:'Florestas da Gália: +1 produção em cada floresta trabalhada.',uu:{base:'lanceiros',n:'Guerreiros da Francisca',a:5,d:3},tech:['ferraria']},
+ mou:{n:'Mouros',col:'#23914b',lead:'Reis mauros',trait:'Senhores do deserto: +1 comida em desertos; em 711 tornam-se Omíadas e recebem um exército.',uu:{base:'cavalaria',n:'Ginetes Berberes',a:4,d:2,m:3},tech:['equitacao']},
+ ost:{n:'Ostrogodos',col:'#9a6531',lead:'Teodorico',trait:'Conquistadores: cidades capturadas não perdem população e o saque rende +50%.',uu:{base:'cavalaria',n:'Cavaleiros Godos',a:5,d:3},tech:['equitacao']},
+ bri:{n:'Bretões',col:'#7a8b2a',lead:'Vortigern',trait:'Ilha fortificada: +25% de defesa nas cidades costeiras; em 927 tornam-se Reino de Inglaterra se dominarem a Britânia.',uu:{base:'arqueiros',n:'Arqueiros de Gwent',a:3,d:5},tech:['arqueria','cristianismo']},
+ sax:{n:'Anglo-Saxões',col:'#3f5566',lead:'Hengist',trait:'Guerreiros do mar: +25% de ataque a partir de casas costeiras.',uu:{base:'lanceiros',n:'Huscarls',a:5,d:4},tech:['ferraria']},
+ pap:{n:'Santa Sé',col:'#fdfdfd',lead:'O Papa Inocêncio I',trait:'Vigário de Cristo: +3 ouro e +3 ciência na capital; os povos cristãos raramente a atacam e quem o faz é excomungado; cada relíquia vale o dobro dos pontos. Em 756 torna-se Estados Pontifícios.',uu:{base:'lanceiros',n:'Milites Sancti Petri',a:4,d:5},tech:['cristianismo','cunhagem','engenharia']},
+ ind:{n:'Cidades romanizadas',col:'#a49d90',tech:['arqueria','ferraria','engenharia','cristianismo']},
+ ast:{n:'Reino das Astúrias',col:'#efe6cf',lead:'Pelágio',trait:'Reconquista: +25% de ataque contra cidades.',uu:{base:'lanceiros',n:'Peões das Astúrias',a:4,d:4},tech:['ferraria','cristianismo','arqueria','equitacao']},
+ nav:{n:'Reino de Navarra',col:'#d9467f',lead:'Íñigo Arista',trait:'Montanheses: +50% de defesa em colinas, florestas e montanhas.',uu:{base:'arqueiros',n:'Besteiros Navarros',a:3,d:5},tech:['arqueria','ferraria','cristianismo']}
+};
+const PLAY=['por','sue','vis','van','rwo','reo','fra','mou','ost','pap','bri'];
+const RELN=['Relíquias de São Vicente','Braço de Santiago','Santo Cálice','Lignum Crucis','Coroa de Espinhos','Cabeça de São João Baptista','Sangue de São Januário','Manto de São Martinho','Dedo de São Tomé','Relíquias de Santa Eulália','Corpo de São Marcos','Túnica Inconsútil','Cadeira de São Pedro','Ossos de São Nicolau','Cravos da Cruz','Véu de Verónica','Corpo de São Torcato','Relíquias de São Frutuoso','Cinto da Virgem','Lança de Longino','Corpo de Santo Agostinho','Relíquias de São Cipriano','Sandálias de Cristo','Corpo de Santa Luzia'];
+const ALLF=[...PLAY,'ind','ast','nav','sax'];
+const START={
+ por:[['Olisipo',-9.14,38.72],['Conimbriga',-8.49,40.1],['Pax Julia',-7.86,38.01]],
+ sue:[['Bracara Augusta',-8.43,41.55],['Lucus Augusti',-7.56,43.01]],
+ vis:[['Tolosa',1.44,43.6],['Burdigala',-.58,44.84],['Narbo',3,43.18]],
+ van:[['Hispalis',-5.99,37.39],['Malaca',-4.42,36.72]],
+ pap:[['Roma',12.5,41.9],['Perusia',12.39,43.11]],
+ bri:[['Londinium',-.12,51.51],['Eboracum',-1.08,53.96],['Corinium',-1.97,51.72]],
+ sax:[['Bardowick',10.37,53.29],['Hadeln',8.75,53.78]],
+ rwo:[['Ravenna',12.2,44.42],['Mediolanum',9.19,45.46],['Neapolis',14.25,40.85],['Carthago',10.32,36.85],['Tarraco',1.25,41.12],['Arelate',4.63,43.68],['Syracusae',15.29,37.07],['Hippo Regius',7.77,36.9],['Aquileia',13.37,45.77]],
+ reo:[['Constantinopolis',28.97,41.01],['Thessalonica',22.94,40.64],['Athenae',23.73,37.98],['Smyrna',27.14,38.42],['Cyrene',21.86,32.82],['Alexandria',29.9,31.2],['Salamis',33.9,35.18]],
+ fra:[['Tornacum',3.39,50.6],['Colonia Agrippina',6.95,50.94]],
+ mou:[['Tingis',-5.8,35.77],['Volubilis',-5.55,34.07],['Pomaria',-1.32,34.88]],
+ ost:[['Sirmium',19.6,44.97],['Naissus',21.9,43.32]],
+ ind:[['Ossonoba',-7.93,37.02],['Gades',-6.29,36.53],['Legio',-5.57,42.6],['Clunia',-3.37,41.78],['Segovia',-4.12,40.95],['Barcino',2.17,41.39],['Ilerda',.62,41.62],['Castulo',-3.63,38.04],['Acci',-3.13,37.3],['Pompaelo',-1.64,42.81],['Scallabis',-8.68,39.24],['Ebora',-7.91,38.57],['Palma',2.65,39.57],['Turris Libisonis',8.4,40.84],['Aleria',9.51,42.11],['Florentia',11.25,43.77],['Genua',8.93,44.41],['Verona',10.99,45.44],['Ancona',13.5,43.6],['Brundisium',17.94,40.64],['Panormus',13.36,38.12],['Rhegium',15.65,38.11],['Augustodunum',4.3,46.95],['Avaricum',2.4,47.08],['Lemovices',1.26,45.83],['Pictavium',.34,46.58],['Turonum',.69,47.39],['Rotomagus',1.1,49.44],['Durocortorum',4.03,49.25],['Vesontio',6.02,47.24],['Argentoratum',7.75,48.58],['Condate',-1.68,48.11],['Namnetes',-1.55,47.22],['Nemausus',4.36,43.84],['Siscia',16.37,45.48],['Scupi',21.43,42],['Serdica',23.32,42.7],['Philippopolis',24.75,42.15],['Adrianopolis',26.56,41.68],['Marcianopolis',27.6,43.2],['Durostorum',27.26,44.12],['Nicopolis',20.73,39],['Larissa',22.42,39.64],['Patrae',21.73,38.25],['Gortyna',24.95,35.06],['Ephesus',27.34,37.94],['Pergamum',27.18,39.12],['Nicaea',29.72,40.43],['Sala',-6.8,34],['Cirta',6.61,36.37],['Sitifis',5.41,36.19],['Hadrumetum',10.64,35.83],['Theveste',8.12,35.4],['Lambaesis',6.26,35.49],['Berenice',20.07,32.1],['Rusaddir',-2.93,35.29],['Emerita Augusta',-6.34,38.92],['Corduba',-4.78,37.88],['Toletum',-4.02,39.86],['Caesaraugusta',-.88,41.65],['Asturica Augusta',-6.05,42.46],['Carthago Nova',-.98,37.6],['Valentia',-.38,39.47],['Lutetia',2.35,48.86],['Lugdunum',4.83,45.76],['Augusta Treverorum',6.64,49.75],['Caesarea',2.19,36.6],['Leptis Magna',14.29,32.64],['Salona',16.48,43.53],['Dyrrachium',19.45,41.32],['Caralis',9.11,39.22],['Deva',-2.89,53.19],['Isca Dumnoniorum',-3.53,50.72],['Luguvalium',-2.93,54.89],['Venta Icenorum',1.3,52.6],['Moridunum',-4.31,51.86],['Din Eidyn',-3.19,55.95],['Dunadd',-5.48,56.09],['Craig Phadrig',-4.22,57.48],['Teamhair',-6.61,53.58],['Caiseal',-7.89,52.52],['Ard Macha',-6.65,54.35],['Cruachan',-8.26,53.8],['Traiectum',5.12,52.09],['Melita',14.45,35.88],['Paphos',32.42,34.77],['Rhodus',28.22,36.43],['Mago',4.26,39.89],['Tamarán',-15.6,27.95],['Pelusium',32.55,31.04],['Gaza',34.45,31.5],['Tarsus',34.9,36.92],['Attaleia',30.7,36.89],['Ancyra',32.86,39.93],['Sinope',35.15,42.02],['Olbia',31.9,46.7],['Chersonesus',33.5,44.6],['Tyras',30.35,46.2]]
+};
+const NAMES={
+ por:['Scallabis','Ebora','Aeminium','Salacia','Ossonoba','Myrtilis','Viseu','Lamego','Portucale','Guimarães','Santarém','Leiria'],
+ sue:['Portucale','Auria','Tude','Iria Flavia','Lameco','Viseu','Dumio','Britonia','Chaves','Aquis Flaviis'],
+ vis:['Reccopolis','Barcino','Gerunda','Pampilona','Oliva','Victoriacum','Ologicus','Carcasso','Elo','Egitania'],
+ van:['Septem','Tipasa','Sitifis','Thamugadi','Hadrumetum','Utica','Theveste','Rusadir','Icosium','Thapsus'],
+ rwo:['Ticinum','Verona','Florentia','Pisae','Genua','Bononia','Placentia','Brundisium','Capua','Tarentum'],
+ reo:['Nicaea','Adrianopolis','Philippi','Serdica','Patrae','Corinthus','Gortyna','Ephesus','Nicopolis','Larissa'],
+ fra:['Remis','Suessio','Aurelianum','Turonum','Ambianum','Metis','Andegavum','Rotomagus','Pictavis','Divio'],
+ mou:['Sala','Lixus','Fes','Tahert','Nakur','Aghmat','Siga','Agadir','Kairouan','Tlemcen'],
+ ost:['Scupi','Ulpiana','Viminacium','Ratiaria','Tergeste','Emona','Siscia','Poetovio','Singidunum','Scodra'],
+ ast:['Oviedo','Gijón','Legio','Zamora','Burgos','Coimbra','Salamanca','Simancas','Portucale','Lugo'],
+ nav:['Estella','Olite','Tudela','Sangüesa','Jaca','Nájera','Calahorra','Huesca'],
+ bri:['Venta Belgarum','Calleva','Durovernum','Glevum','Aquae Sulis','Verulamium','Ratae','Viroconium','Camulodunum','Durnovaria'],
+ sax:['Cantwaraburh','Lundenwic','Wintanceaster','Hamwic','Gipeswic','Tamworth','Searoburh','Bebbanburh','Eoforwic','Dornwaraceaster'],
+ pap:['Ostia','Tibur','Spoletium','Anagnia','Viterbium','Tusculum','Narnia','Reate','Velitrae','Praeneste'],
+ ind:['Civitas']
+};
+const UT={
+ colono:{n:'Colonos',a:0,d:1,m:1,c:40,g:'house'},
+ milicia:{n:'Milícia',a:2,d:2,m:1,c:15,g:'club'},
+ arqueiros:{n:'Arqueiros',a:2,d:4,m:1,c:24,t:'arqueria',g:'bow'},
+ lanceiros:{n:'Lanceiros',a:4,d:3,m:1,c:26,t:'ferraria',g:'spear',anti:1},
+ cavalaria:{n:'Cavalaria',a:4,d:2,m:2,c:32,t:'equitacao',g:'horse',cav:1},
+ legionarios:{n:'Legionários',a:6,d:5,m:1,c:42,t:'taticas',g:'shield'},
+ onagro:{n:'Onagro',a:7,d:1,m:1,c:45,t:'engenharia',g:'wheel',siege:1},
+ pesada:{n:'Cavalaria pesada',a:8,d:5,m:2,c:60,t:'estribo',g:'horse2',cav:1},
+ cavaleiros:{n:'Cavaleiros',a:10,d:6,m:2,c:75,t:'feudalismo',g:'horse2',cav:1}
+};
+const UDESC={colono:'Funda uma nova cidade (consome 1 de população).',onagro:'Dobro do ataque contra cidades.',lanceiros:'+50% contra cavalaria.'};
+const BT={
+ celeiro:{n:'Celeiro',c:30,d:'+1 comida; guarda metade da comida ao crescer'},
+ forja:{n:'Forja',c:50,t:'ferraria',d:'+25% produção'},
+ mercado:{n:'Mercado',c:50,t:'cunhagem',d:'+50% ouro'},
+ mosteiro:{n:'Mosteiro',c:45,t:'cristianismo',d:'+3 ciência'},
+ muralhas:{n:'Muralhas',c:40,t:'engenharia',d:'+60% defesa da guarnição'},
+ aqueduto:{n:'Aqueduto',c:60,t:'engenharia',d:'+2 comida; permite passar de 8 de população'},
+ porto:{n:'Porto',c:45,t:'navegacao',coast:1,d:'+1 comida por casa costeira trabalhada'}
+};
+const TECH=[
+ {id:'arqueria',n:'Arquearia',c:24,req:[],d:'Arqueiros'},
+ {id:'ferraria',n:'Ferraria',c:30,req:[],d:'Lanceiros, Forja'},
+ {id:'equitacao',n:'Equitação',c:32,req:[],d:'Cavalaria'},
+ {id:'cunhagem',n:'Cunhagem',c:36,req:[],d:'Mercado'},
+ {id:'cristianismo',n:'Cristianismo',c:40,req:[],d:'Mosteiro'},
+ {id:'engenharia',n:'Engenharia romana',c:55,req:['ferraria'],d:'Muralhas, Aqueduto, Onagro'},
+ {id:'navegacao',n:'Navegação',c:50,req:['cunhagem'],d:'Atravessar águas costeiras, Porto'},
+ {id:'taticas',n:'Táticas romanas',c:75,req:['engenharia'],d:'Legionários'},
+ {id:'estribo',n:'Estribo',c:85,req:['equitacao','ferraria'],d:'Cavalaria pesada'},
+ {id:'irrigacao',n:'Irrigação (noras)',c:90,req:['engenharia'],d:'+1 comida em planícies e desertos trabalhados'},
+ {id:'codigo',n:'Liber Iudiciorum',c:100,req:['cristianismo','cunhagem'],d:'+1 ouro e +1 ciência por cidade'},
+ {id:'feudalismo',n:'Feudalismo',c:140,req:['estribo','codigo'],d:'Cavaleiros'},
+ {id:'cartografia',n:'Cartografia',c:110,req:['navegacao'],d:'Atravessar o mar alto (2 de movimento por casa): Açores, Madeira e outras ilhas longe da costa'}
+];
+const TBY=Object.fromEntries(TECH.map(t=>[t.id,t]));
+const SAVEK='lusitania-save-v2';
+
+/* ---------- state ---------- */
+let mode='solo',diff='facil',endless=false,revealOpt=false,G=null,sel=null,hover=-1,pick='por',busy=false,pendAtk=-1,advOff=false;try{advOff=localStorage.getItem('lusitania-adv')==='off'}catch(e){}
+const OCC=new Array(N).fill(null),CAT=new Array(N).fill(null),OWN=new Array(N).fill(null),VIS=new Uint8Array(N);
+const cam={x:0,y:0,z:60};
+const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+const fname=f=>(G&&G.fac[f]&&G.fac[f].name)||FD[f].n;
+const has=(f,t)=>G.fac[f].tech.includes(t);
+const canNav=f=>has(f,'navegacao');
+function ut(u){return utOf(u.own,u.type)}
+function utOf(f,type){const b=UT[type],x=FD[f].uu;return x&&x.base===type?{...b,...x}:b}
+const isMil=u=>UT[u.type].a>0;
+function atWar(a,b){if(a===b)return false;if(a==='ind'||b==='ind')return true;return G.war[key(a,b)]!=null}
+const citiesOf=f=>G.cities.filter(c=>c.own===f);
+const unitsOf=f=>G.units.filter(u=>u.own===f);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isSeen=i=>G.reveal||G.seen[i];
+const isH=f=>!!G&&G.humans.includes(f);
+const relAt=t=>G.relics?G.relics.find(r=>r.t===t):null;
+function log(m,imp){G.ls=(G.ls||0)+1;G.log.unshift({y:G.year,m,s:G.ls});if(G.log.length>80)G.log.length=80;if(imp)G.news.push(m)}
+
+function nearLand(lon,lat,free,gap=2,maxD=9){let b=-1,bd=1e9;for(const t of T){if(!t.land||t.ter===MOUNT)continue;const d=((t.lon-lon)*KX)**2+(t.lat-lat)**2;if(d>=bd||d>maxD)continue;if(free&&(CAT[t.i]||OCC[t.i]||G.cities.some(c=>hd(c.t,t.i)<gap)))continue;bd=d;b=t.i}return b}
+function mkCity(f,t,name,pop){const c={id:G.uid++,name,own:f,t,pop,food:0,prod:0,build:null,bld:[],cap:false};G.cities.push(c);CAT[t]=c;return c}
+function passable(f,j){const t=T[j];return t.ter===DEEP?has(f,'cartografia'):(t.land||canNav(f))}
+function freeNear(f,t,maxR=3){if(!OCC[t])return t;for(let r=1;r<=maxR;r++)for(const j of ring(t,r))if(!OCC[j]&&T[j].land&&(!CAT[j]||CAT[j].own===f))return j;return -1}
+function mkUnit(f,type,t){const j=freeNear(f,t);if(j<0)return null;const u={id:G.uid++,type,own:f,t:j,hp:10,mv:0,fort:false,go:-1,moved:false};u.mv=utOf(f,type).m;G.units.push(u);OCC[j]=u;return u}
+function avail(f,type){const t=UT[type].t;return !t||has(f,t)}
+function bestUnit(f,stat){let b='milicia',bv=0;for(const k in UT){if(k==='colono'||k==='onagro'||!avail(f,k))continue;const s=utOf(f,k),v=s[stat]*1+(stat==='a'?s.m*.4:0);if(v>bv){bv=v;b=k}}return b}
+
+function newGame(pid,humans){
+ OCC.fill(null);CAT.fill(null);humans=humans&&humans.length?[...humans]:[pid];
+ G={v:2,diff,endless,reveal:revealOpt,turn:1,year:409,player:pid,humans,cur:humans[0],fac:{},cities:[],units:[],war:{},seenBy:{},uid:1,log:[],news:[],props:[],over:null,ev:{},relics:[],relN:0,ls:0,lastSeen:{}};
+ for(const h of humans)G.seenBy[h]=new Uint8Array(N);G.seen=G.seenBy[pid]||new Uint8Array(N);
+ for(const f of ALLF)G.fac[f]={name:FD[f].n,rel:0,gold:f==='rwo'?100:f==='reo'?150:f==='pap'?80:50,sci:0,tech:[...FD[f].tech],res:null,alive:!!START[f],ni:0};
+ for(const f of Object.keys(START).sort((a,b)=>(a==='ind')-(b==='ind')))START[f].forEach(([n,lon,lat],k)=>{const t=f==='ind'?nearLand(lon,lat,true,3,.25):nearLand(lon,lat,true);if(t<0)return;const big={Roma:4,Constantinopolis:5,Carthago:3,Ravenna:3,Alexandria:3};const c=mkCity(f,t,n,big[n]||(k===0?3:2));if(k===0&&f!=='ind')c.cap=true;if(f==='ind'||['Roma','Ravenna','Constantinopolis'].includes(n))c.bld.push('muralhas');if(f==='ind')c.pop=3});
+ for(const c of G.cities){const f=c.own;mkUnit(f,f==='rwo'&&!c.cap&&c.name!=='Roma'?'milicia':bestUnit(f,'d'),c.t)}
+ for(const f of PLAY){const cap=citiesOf(f).find(c=>c.cap);if(!cap)continue;if(f!=='rwo')mkUnit(f,'colono',cap.t);const n=['sue','vis','van','ost','fra'].includes(f)?3:2;for(let i=0;i<n;i++)mkUnit(f,bestUnit(f,'a'),cap.t)}
+ for(const f of ['vis','sue','van'])G.war[key('rwo',f)]=0;
+ if(diff==='facil')for(const h of humans)G.fac[h].gold+=60;
+ borders();
+ if(endless)for(let i=0;i<8;i++)spawnRelic();
+ updVis();
+ for(const h of humans)for(const c of citiesOf(h)){c.build=c.cap?{k:'b',id:'celeiro'}:{k:'u',id:bestUnit(h,'a')};for(const j of ring(c.t,4))G.seenBy[h][j]=1}
+ for(const h of humans)log(`${FD[h].lead} assume o governo (${fname(h)}) no ano 409.`);
+ log('O Império do Ocidente está em guerra com Visigodos, Suevos e Vândalos.');
+ if(endless)log('Idade das Trevas sem fim: há relíquias sagradas espalhadas pelo mapa (losangos dourados). Leva uma unidade até elas.');
+ const cap=citiesOf(pid).find(c=>c.cap)||citiesOf(pid)[0];
+ cam.z=Math.max(cam.z,90);if(cap)center(cap.t);
+ sel=null;nextUnit();
+}
+
+/* ---------- territory, yields ---------- */
+function borders(){OWN.fill(null);const bd=new Float32Array(N).fill(99);for(const c of G.cities){const rad=c.pop>=3||c.cap?2:1;for(const j of ring(c.t,rad)){if(T[j].ter===DEEP)continue;const d=hd(c.t,j);if(d<bd[j]){bd[j]=d;OWN[j]=c.own}}}}
+function tileY(j,f,cap){const t=T[j],y=[...YLD[t.ter]];if(f==='fra'&&t.ter===FOREST)y[1]++;if(f==='mou'&&t.ter===DESERT)y[0]++;if(f==='van'&&t.ter===COAST)y[2]++;if((t.ter===PLAINS||t.ter===DESERT)&&has(f,'irrigacao'))y[0]++;return y}
+function cityY(c){
+ const f=c.own,cand=[];
+ for(const j of ring(c.t,2))if(j!==c.t&&OWN[j]===f&&T[j].ter!==DEEP&&!CAT[j]&&!(OCC[j]&&OCC[j].own!==f&&atWar(f,OCC[j].own)))cand.push([j,tileY(j,f)]);
+ cand.sort((a,b)=>(b[1][0]*1.3+b[1][1]*1.1+b[1][2]*.7)-(a[1][0]*1.3+a[1][1]*1.1+a[1][2]*.7));
+ const ty=tileY(c.t,f);let fo=Math.max(2,ty[0])+1,p=Math.max(1,ty[1])+1,g=Math.max(1,ty[2])+1,coast=0;
+ const work=cand.slice(0,c.pop);for(const[j,y]of work){fo+=y[0];p+=y[1];g+=y[2];if(T[j].ter===COAST)coast++}
+ const b=x=>c.bld.includes(x);
+ if(b('celeiro'))fo+=1;if(b('aqueduto'))fo+=2;if(b('porto'))fo+=coast;
+ if(b('forja'))p=Math.floor(p*1.25);
+ let s=1+Math.floor(c.pop/2)+(b('mosteiro')?3:0);
+ if(has(f,'codigo')){g++;s++}
+ if(f==='reo'&&c.cap)g+=3;
+ if(f==='pap'&&c.cap){g+=3;s+=3}
+ if(b('mercado'))g=Math.floor(g*1.5);
+ return{f:fo,p,g,s,work:work.map(w=>w[0])};
+}
+const foodNeed=c=>10+c.pop*5;
+function buildCost(f,b){if(!b)return 0;return b.k==='u'?UT[b.id].c:Math.round(BT[b.id].c*(f==='rwo'&&b.id==='muralhas'?.5:1))}
+function techCost(f,id){return Math.round(TBY[id].c*(1+.08*G.fac[f].tech.length))}
+function canRes(f,id){return !has(f,id)&&TBY[id].req.every(r=>has(f,r))}
+function canBuild(c,b){if(b.k==='u')return avail(c.own,b.id);const x=BT[b.id];return !c.bld.includes(b.id)&&(!x.t||has(c.own,x.t))&&(!x.coast||COASTAL[c.t])}
+function upkeep(f){const mil=unitsOf(f).filter(isMil).length,nc=citiesOf(f).length;let u=Math.max(0,mil-nc*2);if(f==='rwo')u+=Math.max(0,nc-5);return u}
+function income(f){let g=0,s=0;for(const c of citiesOf(f)){const y=cityY(c);g+=y.g;s+=y.s}const rl=G.fac[f].rel||0;return{g:g-upkeep(f)+rl*2,s:s+rl}}
+
+/* ---------- relics ---------- */
+function spawnRelic(){
+ for(let k=0;k<300;k++){const t=T[Math.floor(R()*N)];if(!t.land||t.ter===MOUNT||CAT[t.i]||OCC[t.i])continue;
+  if(G.relics.some(r=>hd(r.t,t.i)<4)||G.cities.some(c=>hd(c.t,t.i)<2))continue;
+  G.relics.push({t:t.i,n:RELN[G.relN++%RELN.length]+(G.relN>RELN.length?' (cópia venerada)':'')});return true}
+ return false;
+}
+function takeRelic(f,r){
+ G.relics.splice(G.relics.indexOf(r),1);const F=G.fac[f];F.rel=(F.rel||0)+1;
+ const P=G.player;log(`Relíquia recolhida por ${fname(f)}: ${r.n} (total: ${F.rel}).`,f===P);
+ if(f===P)toast(`Relíquia encontrada: ${r.n}! +2 ouro e +1 ciência por turno.`);
+}
+function darkAge(){
+ if(G.dark)return;G.dark=true;let n=0;for(let i=0;i<10;i++)if(spawnRelic())n++;
+ log(`A Idade das Trevas não acaba. Peregrinos, monges e saqueadores espalham ${n} novas relíquias pelo mapa.`,true);
+}
+
+/* ---------- visibility ---------- */
+function updVis(){VIS.fill(0);if(!G)return;const p=G.player;for(const u of G.units)if(u.own===p)for(const j of ring(u.t,T[u.t].ter===HILLS?3:2))VIS[j]=1;for(const c of G.cities)if(c.own===p)for(const j of ring(c.t,3))VIS[j]=1;for(let i=0;i<N;i++)if(VIS[i])G.seen[i]=1;if(G.reveal)VIS.fill(1)}
+
+/* ---------- pathfinding ---------- */
+const GS=new Float64Array(N),FROM=new Int32Array(N),STAMP=new Int32Array(N);let stampN=0;
+function enterCost(f,j){const t=T[j];if(t.ter===DEEP)return has(f,'cartografia')?2:Infinity;if(t.ter===COAST&&!canNav(f))return Infinity;return MOVC[t.ter]}
+function findPath(u,goal,maxN=isH(u.own)?9000:2500){
+ if(goal===u.t)return[];const f=u.own;stampN++;const h=[];
+ const push=(n,p)=>{h.push([p,n]);let i=h.length-1;while(i>0){const j=(i-1)>>1;if(h[j][0]<=h[i][0])break;[h[i],h[j]]=[h[j],h[i]];i=j}};
+ const pop=()=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[i],h[m]]=[h[m],h[i]];i=m}}return top[1]};
+ GS[u.t]=0;STAMP[u.t]=stampN;FROM[u.t]=-1;push(u.t,0);let n=0;
+ while(h.length&&n++<maxN){const cur=pop();if(cur===goal)break;
+  for(const[,j]of NB[cur]){const isG=j===goal,c=enterCost(f,j);if(c===Infinity)continue;
+   if(!isG){if(OCC[j])continue;const ct=CAT[j];if(ct&&ct.own!==f)continue}
+   const g=GS[cur]+c;if(STAMP[j]!==stampN||g<GS[j]){STAMP[j]=stampN;GS[j]=g;FROM[j]=cur;push(j,g+hd(j,goal))}}}
+ if(STAMP[goal]!==stampN)return null;
+ const p=[];for(let x=goal;x!==u.t;x=FROM[x])p.unshift(x);return p;
+}
+
+/* ---------- combat ---------- */
+function str(u,att,t,other){
+ const s=ut(u),c=CAT[t];let v=(att?s.a:s.d)*(.4+.6*u.hp/10);
+ if(att){if(u.own==='vis')v*=1.25;if(c&&s.siege)v*=2;if(c&&u.own==='ast')v*=1.25;if(u.own==='sax'&&COASTAL[u.t])v*=1.25;if(s.anti&&other&&ut(other).cav)v*=1.5}
+ else{const ter=T[t].ter;v*=DEFM[ter];if((u.own==='sue'||u.own==='nav')&&(ter===HILLS||ter===FOREST||ter===MOUNT))v*=1.5;if(u.own==='por'&&OWN[t]==='por')v*=1.25;if(u.own==='bri'&&c&&COASTAL[t])v*=1.25;if(u.fort)v*=1.25;if(c){v*=1.5;if(c.bld.includes('muralhas'))v*=1.6}if(s.anti&&other&&ut(other).cav)v*=1.5}
+ if(G.diff==='facil'&&isH(u.own))v*=1.3;if(G.diff==='dificil'&&!isH(u.own)&&u.own!=='ind')v*=1.2;
+ return Math.max(v,.1);
+}
+function winP(p,ha,hb){const W=[];for(let a=0;a<=ha;a++){W[a]=[];for(let b=0;b<=hb;b++)W[a][b]=b===0?1:a===0?0:p*W[a][b-1]+(1-p)*W[a-1][b]}return W[ha][hb]}
+const dmgE=(A,D)=>Math.min(10,Math.max(1,Math.round(4*Math.pow(A/D,.9))));
+function preview(u,t){const d=OCC[t],A=str(u,1,t,d),D=str(d,0,t,u);return{ed:dmgE(A,D),ea:dmgE(D,A)}}
+function odds(u,t){const d=OCC[t];if(!d||!isMil(d))return 1;const{ed,ea}=preview(u,t);let o=ed>=d.hp?.95:ed/(ed+ea);if(ea>=u.hp&&ed<d.hp)o*=.4;return o}
+function kill(u){const i=G.units.indexOf(u);if(i<0)return;G.units.splice(i,1);if(OCC[u.t]===u)OCC[u.t]=null;if(sel&&sel.k==='u'&&sel.id===u.id)sel=null}
+function moveTo(u,j){if(OCC[u.t]===u)OCC[u.t]=null;u.t=j;OCC[j]=u;u.fort=false;u.moved=true;if(u.own!=='ind'){const r=relAt(j);if(r)takeRelic(u.own,r)}}
+function attack(u,t){
+ const d=OCC[t],c=CAT[t],P=G.player,un=ut(u).n;u.mv=0;u.moved=true;u.fort=false;
+ if(d&&isMil(d)){
+  const{ed,ea}=preview(u,t),dn=ut(d).n,dd=Math.max(1,Math.round(ed*(.8+R()*.4))),da=Math.max(1,Math.round(ea*(.8+R()*.4)));
+  d.hp-=dd;u.hp-=da;if(d.hp<=0&&u.hp<=0)u.hp=1;
+  const mine=u.own===P||d.own===P;
+  if(d.hp<=0){kill(d);if(mine)log(`Vitória de ${un} (${fname(u.own)}) sobre ${dn} (${fname(d.own)}).`,d.own===P);if(u.own===P)toast(`${dn} destruído! A tua unidade perdeu ${da} de vida.`);if(c&&c.own!==u.own){capture(c,u.own);moveTo(u,t)}}
+  else if(u.hp<=0){kill(u);if(mine)log(`Derrota de ${un} (${fname(u.own)}) frente a ${dn} (${fname(d.own)}).`);if(u.own===P)toast(`A tua unidade caiu. O inimigo perdeu ${dd} de vida.`)}
+  else{if(u.own===P)toast(`Combate: inimigo −${dd} (fica com ${d.hp}), tu −${da} (ficas com ${u.hp}).`);else if(d.own===P)log(`${un} (${fname(u.own)}) atacou ${dn}: −${dd} de vida.`)}
+ }else if(d){
+  const was=d.own;kill(d);if(u.own===P||was===P)log(`${ut(d).n} de ${fname(was)} dispersos por ${un} (${fname(u.own)}).`,was===P);
+  if(c&&c.own!==u.own)capture(c,u.own);moveTo(u,t);
+ }else if(c){capture(c,u.own);moveTo(u,t)}
+ checkDeadAll();
+}
+function capture(c,f){
+ const old=c.own,P=G.player,wasCap=c.cap;let loot=c.pop*10;
+ const Fo=G.fac[old];if(wasCap&&Fo.rel>0){const n=Math.ceil(Fo.rel/2);Fo.rel-=n;G.fac[f].rel=(G.fac[f].rel||0)+n;if(f===P||old===P)log(`${n} relíquia${n>1?'s':''} de ${fname(old)} levada${n>1?'s':''} por ${fname(f)} da capital ${c.name}.`,true)}if(f==='van')loot*=2;if(f==='ost')loot=Math.round(loot*1.5);
+ G.fac[f].gold+=loot;G.fac[old].gold=Math.max(0,G.fac[old].gold-loot);
+ c.own=f;if(f!=='ost')c.pop=Math.max(1,c.pop-1);c.build=null;c.prod=0;c.cap=false;c.food=0;
+ if(old==='ind'&&!c.romanized){c.romanized=true}
+ borders();
+ if(f===P||old===P||G.seen[c.t])log(`${c.name} caiu nas mãos de ${fname(f)}${old==='ind'?'':` (antes de ${fname(old)})`}. Saque: ${loot} ouro.`,f===P||old===P);
+}
+function checkDeadAll(){
+ for(const f of ALLF){const F=G.fac[f];if(!F.alive||f==='ind')continue;
+  if(G.cities.some(c=>c.own===f))continue;
+  if(G.units.some(u=>u.own===f&&u.type==='colono'))continue;
+  F.alive=false;for(const u of unitsOf(f))kill(u);
+  if(F.rel>0){for(let i=0;i<F.rel;i++)spawnRelic();F.rel=0}
+  log(`Fim de um povo: ${F.name}.`,true);
+ }
+}
+
+/* ---------- orders ---------- */
+function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function doOrders(u){
+ if(u.go<0||u.mv<=0)return;
+ const goal=u.go,p=findPath(u,goal);
+ if(!p){u.go=-1;if(u.own===G.player)toast('Destino inacessível.');return}
+ while(u.mv>0&&p.length){
+  const nx=p[0],occ=OCC[nx],ct=CAT[nx];
+  const foe=(occ&&occ.own!==u.own)||(!occ&&ct&&ct.own!==u.own);
+  if(foe){
+   if(nx===goal){const o=occ?occ.own:ct.own;
+    if(!atWar(u.own,o)){if(u.own===G.player)toast(`Estás em paz com ${fname(o)}. Declara guerra na Diplomacia.`);}
+    else if(!isMil(u)){if(u.own===G.player)toast('Colonos não podem atacar.')}
+    else if(!isH(u.own)&&occ&&isMil(occ)&&odds(u,nx)<.4){u.fort=true;return}
+    else attack(u,nx);
+   }
+   u.go=-1;return;
+  }
+  if(occ){u.go=-1;return}
+  moveTo(u,nx);u.mv=Math.max(0,u.mv-enterCost(u.own,nx));p.shift();
+ }
+ if(u.t===goal)u.go=-1;
+}
+function siteOk(t,f,gap=2){const x=T[t];if(!x.land||x.ter===MOUNT||CAT[t])return false;if(OWN[t]&&OWN[t]!==f)return false;return !G.cities.some(c=>hd(c.t,t)<=gap)}
+function found(u){
+ if(!siteOk(u.t,u.own)){if(u.own===G.player)toast('Demasiado perto de outra cidade ou em território alheio.');return false}
+ const F=G.fac[u.own],L=NAMES[u.own]||['Civitas'];let n=L[F.ni%L.length];if(F.ni>=L.length)n='Nova '+n;F.ni++;
+ if(G.cities.some(c=>c.name===n))n=n+' '+(F.ni+1);
+ const t=u.t;kill(u);const c=mkCity(u.own,t,n,1);if(isH(u.own))c.build={k:'u',id:bestUnit(u.own,'d')};if(!citiesOf(u.own).some(x=>x.cap))c.cap=true;
+ borders();if(u.own===G.player){log(`Fundada a cidade de ${n}.`);sel={k:'c',id:c.id}}
+ return true;
+}
+
+/* ---------- turn processing ---------- */
+function procCity(c){
+ const y=cityY(c),f=c.own,F=G.fac[f];
+ c.food+=y.f-c.pop*2;const need=foodNeed(c);
+ if(c.food>=need){if(c.pop<8||c.bld.includes('aqueduto')){c.pop++;c.food=c.bld.includes('celeiro')?Math.floor(need/2):0}else c.food=need}
+ else if(c.food<0){if(c.pop>1){c.pop--;if(f===G.player)log(`${c.name} passa fome e perde população.`)}c.food=0}
+ if(!isH(f)&&(!c.build||!canBuild(c,c.build)))c.build=aiBuild(c);
+ if(!c.build&&!isH(f)){F.gold+=Math.floor(y.p/2);}else c.prod+=y.p;
+ if(c.build){const cost=buildCost(f,c.build);if(c.prod>=cost&&complete(c))c.prod-=cost}
+ F.gold+=y.g;if(f!=='ind')F.sci+=y.s;
+}
+function complete(c){
+ const b=c.build,f=c.own;
+ if(b.k==='u'){if(b.id==='colono'&&c.pop<2)return false;const u=mkUnit(f,b.id,c.t);if(!u)return false;if(b.id==='colono')c.pop--;if(f===G.player){log(`${c.name} treinou ${ut(u).n}.`);}if(!isH(f)||b.id==='colono')c.build=null}
+ else{c.bld.push(b.id);if(f===G.player)log(`${c.name} construiu: ${BT[b.id].n}.`);c.build=null}
+ return true;
+}
+function procFaction(f){
+ const F=G.fac[f];if(!F.alive)return;
+ for(const c of citiesOf(f))procCity(c);
+ F.gold-=upkeep(f);
+ if(F.rel>0){F.gold+=F.rel*2;F.sci+=F.rel}
+ while(F.gold<0){const v=unitsOf(f).filter(u=>isMil(u)&&!CAT[u.t]);const u=v[0]||unitsOf(f).filter(isMil)[0];if(!u){F.gold=0;break}kill(u);F.gold+=5;if(f===G.player)log('Sem ouro para pagar o exército: uma unidade desertou.',true)}
+ if(f!=='ind'&&F.res&&F.sci>=techCost(f,F.res)){F.sci-=techCost(f,F.res);F.tech.push(F.res);if(f===G.player)log(`Descoberta: ${TBY[F.res].n}. ${TBY[F.res].d}.`,true);F.res=null}
+}
+function refresh(f){for(const u of unitsOf(f)){if(!u.moved){const c=CAT[u.t];u.hp=Math.min(10,u.hp+(c&&c.own===f?4:2)+(OWN[u.t]===f?1:0)+(u.fort?1:0))}u.moved=false;u.mv=ut(u).m}}
+
+/* ---------- AI ---------- */
+function power(f){let p=0;for(const u of G.units)if(u.own===f&&isMil(u)){const s=ut(u);p+=s.a+s.d}return p+citiesOf(f).length*3}
+function aiBuild(c){
+ const f=c.own,F=G.fac[f],opt=k=>canBuild(c,{k:'b',id:k});
+ if(f==='ind'){if(!OCC[c.t])return{k:'u',id:bestUnit(f,'d')};for(const k of['muralhas','celeiro','mosteiro','mercado'])if(opt(k))return{k:'b',id:k};return null}
+ if(!OCC[c.t])return{k:'u',id:bestUnit(f,'d')};
+ const nc=citiesOf(f).length,ns=unitsOf(f).filter(u=>u.type==='colono').length,mil=unitsOf(f).filter(isMil).length;
+ const wars=ALLF.filter(o=>o!==f&&o!=='ind'&&G.fac[o].alive&&atWar(f,o)).length;
+ if(c.pop>=3&&ns===0&&nc<Math.min(14,3+G.turn/10)&&R()<.55)return{k:'u',id:'colono'};
+ if(mil<Math.min(nc*3,nc*1.4+(wars?2:0)+1)||(R()<.25&&mil<nc*2.5)){const k=R()<.15&&avail(f,'onagro')?'onagro':bestUnit(f,'a');return{k:'u',id:k}}
+ for(const k of['celeiro','forja','mercado','mosteiro',c.pop>=7?'aqueduto':'','porto','muralhas'])if(k&&opt(k))return{k:'b',id:k};
+ return mil<nc*3?{k:'u',id:bestUnit(f,'a')}:null;
+}
+function nearestCity(t,f){let b=null,bd=1e9;for(const c of G.cities)if(c.own===f){const d=hd(c.t,t);if(d<bd){bd=d;b=c}}return b}
+function findSite(u){
+ const f=u.own,cand=[];
+ for(const t of T){if(!t.land)continue;const d=hd(u.t,t.i);if(d>10||!siteOk(t.i,f,3))continue;
+  let s=0;for(const j of ring(t.i,1)){const y=tileY(j,f);s+=y[0]*1.5+y[1]+y[2]*.5}if(COASTAL[t.i])s+=1.5;if(t.ter===HILLS)s+=1;cand.push([s-d*.8,t.i])}
+ cand.sort((a,b)=>b[0]-a[0]);
+ for(const[,j]of cand.slice(0,5))if(j===u.t||findPath(u,j))return j;
+ return -1;
+}
+function aiSettler(u){
+ if(u.go<0||!siteOk(u.go,u.own,3))u.go=findSite(u);
+ if(u.go<0){const c=nearestCity(u.t,u.own);if(c){c.pop++;kill(u)}return}
+ if(u.t===u.go){found(u);return}
+ const g=u.go;doOrders(u);if(u.t===g)found(u);
+}
+function aiTarget(u){
+ const f=u.own;let best=-1,bs=1e9;
+ for(const c of G.cities){if(c.own!==f||OCC[c.t])continue;const d=hd(c.t,u.t);if(d<=6&&d<bs){bs=d;best=c.t}}
+ if(best>=0)return best;
+ if(G.relics&&G.relics.length){const rad=f==='pap'?10:5;for(const r of G.relics){if(OCC[r.t])continue;const d=hd(r.t,u.t);if(d<=rad&&d<bs){bs=d;best=r.t}}if(best>=0)return best}
+ for(const c of G.cities){if(c.own===f||!atWar(f,c.own)||(u.blk===c.t&&G.turn-u.blkT<10))continue;const d=hd(c.t,u.t);if(d>16)continue;const g=OCC[c.t];const s=d+(g?str(g,0,c.t,u)*1.2:-3)+(c.own==='ind'?1:0);if(s<bs){bs=s;best=c.t}}
+ for(const e of G.units){if(e.own===f||!atWar(f,e.own)||e.own==='ind')continue;const d=hd(e.t,u.t);if(d<=4&&d+1<bs){bs=d+1;best=e.t}}
+ if(best<0&&unitsOf(f).filter(isMil).length>citiesOf(f).length*2)for(const c of G.cities){if(c.own===f||!atWar(f,c.own)||(u.blk===c.t&&G.turn-u.blkT<10))continue;const d=hd(c.t,u.t);if(d<30&&d<bs){bs=d;best=c.t}}
+ return best;
+}
+function aiMil(u){
+ const f=u.own,c=CAT[u.t];
+ if(c&&c.own===f){for(const[,j]of NB[u.t]){const e=OCC[j];if(e&&e.own!==f&&e.own!=='ind'&&atWar(f,e.own)&&!CAT[j]&&odds(u,j)>.8){attack(u,j);return}}u.fort=true;return}
+ if(u.hp<=4){u.fort=true;return}
+ let best=-1,bo=.58;
+ for(const[,j]of NB[u.t]){const e=OCC[j],ct=CAT[j];
+  if(e&&e.own!==f&&atWar(f,e.own)){const o=odds(u,j);if(o>bo){bo=o;best=j}}
+  else if(!e&&ct&&ct.own!==f&&atWar(f,ct.own)){best=j;bo=2}}
+ if(best>=0){attack(u,best);return}
+ if(u.go<0||R()<.25||(CAT[u.go]&&CAT[u.go].own===f&&OCC[u.go]))u.go=aiTarget(u);
+ if(u.go>=0){const g=u.go;doOrders(u);if(u.go<0&&u.t!==g&&u.mv>0){u.blk=g;u.blkT=G.turn;u.fort=true}}else u.fort=true;
+}
+function aiDiplo(f){
+ const F=G.fac[f];if(f==='ind'||!F.alive)return;
+ for(const o of ALLF){if(o===f||o==='ind'||!G.fac[o].alive)continue;const k=key(f,o),war=G.war[k]!=null;
+  const near=citiesOf(f).some(a=>citiesOf(o).some(b=>hd(a.t,b.t)<=9));
+  const pch=o==='pap'&&christian(f)?.25:1;
+  if(!war&&near&&f!=='pap'&&power(f)>power(o)*1.35&&R()<(isH(o)&&G.diff==='facil'?.02:.05)*pch&&G.turn>3){G.war[k]=G.turn;log(`Guerra! ${F.name} contra ${fname(o)}.`,o===G.player);if(o==='pap')excom(f)}
+  else if(war&&G.turn-G.war[k]>=(f==='pap'?4:8)&&(f==='pap'||power(f)<power(o)*.85)&&R()<.15){
+   if(isH(o)){const s=f+'>'+o;if(!G.props.includes(s))G.props.push(s)}
+   else if(R()<.6){delete G.war[k];log(`Paz entre ${F.name} e ${fname(o)}.`)}
+  }}
+}
+const christian=f=>f!=='mou'&&has(f,'cristianismo');
+function excom(f){
+ if(f==='pap'||!G.fac.pap.alive)return;const P=G.player;
+ log(`O Papa excomunga ${fname(f)} por atacar a Santa Sé.`,true);
+ for(const o of ALLF){if(o===f||o==='pap'||o==='ind'||isH(o)||!G.fac[o].alive||!christian(o)||atWar(o,f))continue;
+  if(R()<.3){G.war[key(o,f)]=G.turn;log(`Apelo do Papa: guerra de ${fname(o)} contra ${fname(f)}.`,f===P)}}
+}
+function blessing(){
+ if(!G.fac.pap.alive||isH('pap'))return;
+ const c=ALLF.filter(f=>f!=='pap'&&f!=='ind'&&G.fac[f].alive&&!atWar(f,'pap')&&christian(f)&&f!==G.lastBless);if(!c.length)return;
+ const w=f=>(G.fac[f].rel||0)*20+score(f)/10;c.sort((a,b)=>w(b)-w(a));const f=c[0],P=G.player;G.lastBless=f;
+ G.fac[f].gold+=50;const cap=citiesOf(f).find(x=>x.cap)||citiesOf(f)[0];if(cap)mkUnit(f,bestUnit(f,'d'),cap.t);
+ log(`Bênção papal: o Papa abençoa ${fname(f)}${G.fac[f].rel?', guardião de relíquias,':''} com 50 ouro e uma unidade.`,f===P);
+}
+function aiTurn(f){
+ const F=G.fac[f];if(!F.alive)return;
+ if(f!=='ind'&&!F.res){const av=TECH.filter(t=>canRes(f,t.id));if(av.length)F.res=av[Math.floor(R()*av.length)].id}
+ if(f!=='ind'&&F.gold>160){const cs=citiesOf(f).filter(c=>c.build);const c=cs[Math.floor(R()*cs.length)];if(c){const need=(buildCost(f,c.build)-c.prod)*2;if(need>0&&need<F.gold-60){F.gold-=need;c.prod=buildCost(f,c.build)}}}
+ aiDiplo(f);
+ for(const u of unitsOf(f)){if(!G.units.includes(u))continue;if(f==='ind'){u.fort=true;continue}if(u.type==='colono')aiSettler(u);else aiMil(u)}
+}
+
+/* ---------- historical events ---------- */
+function spawnFaction(f,lon,lat,units,cname){
+ if(G.fac[f].alive||isH(f))return false;
+ let t=nearLand(lon,lat,true);if(t<0)return false;
+ if(isH(OWN[t]))return false;
+ G.fac[f].alive=true;const c=mkCity(f,t,cname||NAMES[f][0],2);c.cap=true;G.fac[f].ni=cname?0:1;
+ mkUnit(f,bestUnit(f,'d'),t);for(const k of units)mkUnit(f,k,t);
+ if(['ast','nav','por'].includes(f))G.war[key(f,'mou')]=G.turn;borders();return true;
+}
+function inIberia(t){const x=T[t];return x.lon<3.3&&x.lat<43.9&&x.lat>36&&inPoly(x.lon,x.lat,EU)}
+function events(prev,y){
+ const hit=yr=>prev<yr&&y>=yr;
+ if(hit(476)&&G.fac.rwo.alive){
+  const cs=citiesOf('rwo');const cap=cs.find(c=>c.cap)||cs[0];
+  if(cs.length>4){cs.sort((a,b)=>hd(a.t,cap.t)-hd(b.t,cap.t));for(const c of cs.slice(4)){c.own='ind';c.cap=false;c.build=null;const g=OCC[c.t];if(g&&g.own==='rwo')g.own='ind'}borders()}
+  G.fac.rwo.name='Reino de Itália';
+  log('476: Odoacro depõe Rómulo Augústulo. O Império do Ocidente desfaz-se e as províncias distantes declaram-se independentes.',true);
+ }
+ if(hit(533)&&G.fac.reo.alive){
+  const F=G.fac.reo;if(!F.tech.includes('taticas'))F.tech.push('taticas');F.gold+=150;
+  const carth=G.cities.find(c=>c.name==='Carthago');const cap=citiesOf('reo').find(c=>c.cap)||citiesOf('reo')[0];
+  if(carth&&carth.own!=='reo'&&!isH(carth.own)&&!isH('reo')){if(carth.own!=='ind')G.war[key('reo',carth.own)]=G.turn;for(let i=0;i<4;i++)mkUnit('reo',i<2?'legionarios':'cavalaria',carth.t)}
+  else if(cap){for(let i=0;i<3;i++)mkUnit('reo',i?'legionarios':'cavalaria',cap.t)}
+  log('533: Justiniano envia Belisário para reconquistar o Ocidente. O Império do Oriente recebe legiões e ouro.',true);
+ }
+ if(hit(585)&&G.fac.vis.alive&&G.fac.sue.alive){
+  G.war[key('vis','sue')]=G.turn;
+  if(!isH('vis')){const s=citiesOf('sue')[0],v=s&&nearestCity(s.t,'vis');if(v)for(let i=0;i<3;i++)mkUnit('vis',bestUnit('vis','a'),v.t)}
+  log('585: Leovigildo, rei dos Visigodos, marcha contra o reino suevo.',true);
+ }
+ if(hit(711)){
+  const F=G.fac.mou;
+  if(!F.alive&&!isH('mou')){const t=nearLand(10.1,35.68,true);if(t>=0&&!isH(OWN[t])){F.alive=true;const c=mkCity('mou',t,'Kairouan',3);c.cap=true}}
+  if(F.alive){F.name='Omíadas';for(const k of['irrigacao','estribo','navegacao','cunhagem'])if(!F.tech.includes(k))F.tech.push(k);F.gold+=200;
+   let base=null,bd=1e9;for(const c of citiesOf('mou')){const d=((T[c.t].lon+5.6)*KX)**2+(T[c.t].lat-36)**2;if(d<bd){bd=d;base=c}}
+   if(base&&!isH('mou')){for(let i=0;i<6;i++)mkUnit('mou',i<4?'cavalaria':'lanceiros',base.t)}
+   const holders=new Set(G.cities.filter(c=>inIberia(c.t)&&c.own!=='mou'&&c.own!=='ind').map(c=>c.own));
+   if(!isH('mou'))for(const h of holders)G.war[key('mou',h)]=G.turn;
+   log('711: Tárique atravessa o estreito. Os Mouros tornam-se Omíadas, com irrigação, estribo e um exército de ginetes.',true);
+  }
+ }
+ if(hit(722)&&G.cities.some(c=>c.own==='mou'&&inIberia(c.t))){
+  if(spawnFaction('ast',-5.13,43.35,['lanceiros','lanceiros','arqueiros']))log('722: Pelágio vence em Covadonga. Nasce o Reino das Astúrias, primeiro dos reinos cristãos da Reconquista.',true);
+ }
+ if(hit(824)){if(spawnFaction('nav',-1.64,42.81,['arqueiros','lanceiros']))log('824: Íñigo Arista funda o Reino de Pamplona, futura Navarra.',true)}
+ if(hit(868)){const F=G.fac.por;
+  if(F.alive){F.name='Condado Portucalense';const t=nearLand(-8.61,41.15,true);if(t>=0&&(!OWN[t]||OWN[t]==='por')){mkCity('por',t,'Portucale',2);mkUnit('por','lanceiros',t);borders()}log('868: Vímara Peres toma Portucale. Os Lusitanos passam a chamar-se Condado Portucalense.',true)}
+  else if(!isH('por')&&spawnFaction('por',-8.61,41.15,['lanceiros','arqueiros'],'Portucale')){F.name='Condado Portucalense';log('868: Vímara Peres toma Portucale. Nasce o Condado Portucalense.',true)}
+ }
+ if(hit(1139)&&G.fac.por.alive){const F=G.fac.por;F.name='Reino de Portugal';F.gold+=100;const cap=citiesOf('por').find(c=>c.cap)||citiesOf('por')[0];if(cap)for(let i=0;i<2;i++)mkUnit('por',bestUnit('por','a'),cap.t);log('1139: Batalha de Ourique. Afonso Henriques proclama-se rei: nasce o Reino de Portugal.',true)}
+ if(hit(756)&&G.fac.pap.alive){const F=G.fac.pap;F.name='Estados Pontifícios';F.gold+=100;
+  const rav=G.cities.find(c=>c.name==='Ravenna');let extra='';
+  if(rav&&rav.own==='ind'){rav.own='pap';const g=OCC[rav.t];if(g&&g.own==='ind')g.own='pap';borders();extra=' Ravena passa para o Papa.'}
+  else{const cap=citiesOf('pap').find(c=>c.cap)||citiesOf('pap')[0];if(cap)for(let i=0;i<2;i++)mkUnit('pap',bestUnit('pap','d'),cap.t)}
+  log(`756: Doação de Pepino. Pepino, o Breve, entrega ao Papa as terras do antigo exarcado: nascem os Estados Pontifícios.${extra}`,true)}
+ if(hit(800)&&G.fac.pap.alive&&G.fac.fra.alive&&!atWar('fra','pap')){const F=G.fac.fra;F.name='Império Carolíngio';F.gold+=100;
+  log('800: No Natal, em Roma, o Papa coroa Carlos Magno imperador. Os Francos tornam-se o Império Carolíngio.',true)}
+ if(hit(1143)&&G.endless)darkAge();
+ if(hit(410)&&G.fac.bri.alive)log('410: Honório responde aos Bretões que tratem sozinhos da sua defesa. A Britânia deixa de ser romana.',true);
+ if(hit(449)){
+  if(!G.fac.sax.alive)spawnFaction('sax',1.05,51.25,['lanceiros','milicia'],'Cantwaraburh');
+  if(G.fac.sax.alive){const t=nearLand(1.05,51.25,true);if(t>=0)for(const k of['lanceiros','lanceiros','cavalaria','colono'])mkUnit('sax',k,t);
+   if(G.fac.bri.alive)G.war[key('sax','bri')]=G.turn;
+   log('449: Hengist e Horsa desembarcam em Kent. Os Anglo-Saxões chegam à Britânia.',true)}
+ }
+ if(hit(927)){const inGB=c=>inPoly(T[c.t].lon,T[c.t].lat,GB),nb=G.cities.filter(c=>c.own==='bri'&&inGB(c)).length,ns=G.cities.filter(c=>c.own==='sax'&&inGB(c)).length;
+  const f=nb>0&&nb>=ns?'bri':ns>0?'sax':null;
+  if(f){G.fac[f].name='Reino de Inglaterra';G.fac[f].gold+=100;log(`927: Atelstano une os reinos do sul da Britânia. ${f==='bri'?'Os Bretões':'Os Anglo-Saxões'} formam o Reino de Inglaterra.`,true)}}
+ if(hit(1065))log('1065: Castela, Leão, Aragão e Navarra disputam o legado cristão do norte.',true);
+ if(hit(1139)&&!G.fac.por.alive)log(`1139: Afonso Henriques proclama-se rei de Portugal.${G.endless?'':' Faltam poucos anos para o fim da partida.'}`,true);
+}
+
+/* ---------- end turn ---------- */
+function score(f){let s=0;for(const c of citiesOf(f))s+=10+c.pop*3;return s+G.fac[f].tech.length*6+Math.floor(G.fac[f].gold/25)+(G.fac[f].rel||0)*(f==='pap'?30:15)}
+const RELWIN=12;
+function checkEnd(){
+ if(G.over)return;
+ const hs=G.humans.filter(f=>G.fac[f].alive);
+ G.out=G.out||[];for(const h of G.humans)if(!G.fac[h].alive&&!G.out.includes(h)){G.out.push(h);if(G.humans.length>1)log(`${fname(h)} foi eliminado da partida.`,true)}
+ if(!hs.length){G.over='lose';return}
+ if(G.noWin)return;
+ const total=G.cities.length;
+ for(const h of hs){const pc=citiesOf(h).length;if(pc>=15&&pc>=Math.ceil(total*.4)){G.over='win';G.winner=h;return}}
+ if(G.endless){for(const h of hs)if((G.fac[h].rel||0)>=RELWIN){G.over='faith';G.winner=h;return}return}
+ if(G.year>=1143){const best=ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a))[0];G.winner=best;G.over=isH(best)?'win':'time'}
+}
+function endTurn(force){
+ if(!G||G.over||busy)return;
+ if(NET.on&&!force&&!myTurn()){toast(`Não é a tua vez: espera por ${netName(G.cur)}.`);return}
+ busy=true;
+ const cur=G.cur||G.player;G.lastSeen=G.lastSeen||{};G.lastSeen[cur]=G.ls||0;
+ procFaction(cur);
+ const i=G.humans.indexOf(cur),nx=G.humans.slice(i+1).find(f=>G.fac[f].alive);
+ if(nx)G.cur=nx;
+ else{
+  for(const f of ALLF){if(isH(f)||!G.fac[f].alive)continue;refresh(f);procFaction(f);aiTurn(f)}
+  checkDeadAll();
+  const prev=G.year;G.turn++;G.year+=5;events(prev,G.year);
+  if(G.turn%10===0)blessing();
+  if(G.endless&&G.turn%6===0&&G.relics.length<(G.dark?20:12))spawnRelic();
+  for(const h of G.humans){if(!G.fac[h].alive)continue;refresh(h);for(const u of unitsOf(h))if(u.go>=0)doOrders(u)}
+  G.cur=G.humans.find(f=>G.fac[f].alive)||G.humans[0];
+ }
+ borders();updVis();checkEnd();
+ busy=false;sel=null;
+ if(NET.on){render();netPush().then(ok=>{if(!ok)return;if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else{closeModal();toast(`Turno gravado. Agora é a vez de ${netName(G.cur)}.`);render()}});return}
+ try{localStorage.setItem(SAVEK,JSON.stringify(ser()))}catch(e){}
+ nextUnit();render();
+ showNews();
+}
+function myProps(){return G.props.map(s=>String(s).split('>')).filter(([f,o])=>o===G.player&&G.fac[f]&&G.fac[f].alive&&atWar(o,f)).map(([f])=>f)}
+function propsHtml(){const pr=myProps();return pr.length?`<h3 class="cz" style="margin-top:14px">Propostas de paz</h3>`+pr.map(f=>`<div class="row"><span style="align-self:center;flex:1">${esc(fname(f))}${NET.on&&isH(f)?` (${esc(netName(f))})`:''} propõe a paz.</span><button class="btn" data-a="accept" data-v="${f}">Aceitar</button><button class="btn q" data-a="refuse" data-v="${f}">Recusar</button></div>`).join(''):''}
+function techHtml(){return !G.fac[G.player].res&&TECH.some(t=>canRes(G.player,t.id))?`<p class="sub" style="margin-top:12px">Não há nenhuma investigação em curso.</p><div class="row"><button class="btn" data-a="tech">Escolher tecnologia</button></div>`:''}
+function showNews(){
+ if(G.over)return endModal();
+ let h='';
+ if(G.news.length)h+=`<div class="news">${G.news.map(m=>`<p>${esc(m)}</p>`).join('')}</div>`;
+ G.news=[];h+=propsHtml()+techHtml();
+ if(h)modal(`<h2>Ano ${G.year}</h2>${h}`);
+}
+function netNews(){
+ const since=(G.lastSeen&&G.lastSeen[G.player])||0,L=G.log.filter(l=>(l.s||0)>since).slice(0,16);
+ const h=(L.length?`<p class="sub">Desde o teu último turno:</p><div class="news">${L.map(l=>`<p><b>${esc(l.y)}</b> ${esc(l.m)}</p>`).join('')}</div>`:'')+propsHtml()+techHtml();
+ G.news=[];modal(`<h2>Ano ${G.year}: é a tua vez</h2>${h||'<p>Boa sorte.</p>'}`);
+}
+function endModal(){
+ const P=G.player,rank=ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a));
+ let k=G.over;if(k==='lose'||!G.fac[P].alive)k='lose';else if((k==='win'||k==='faith')&&G.winner&&G.winner!==P)k='other';else if(k==='time'&&G.winner===P)k='win';
+ const W=G.winner?fname(G.winner)+(NET.on&&isH(G.winner)?` (${netName(G.winner)})`:''):'';
+ const t={win:'Vitória',lose:'Derrota',time:'Fim dos tempos',faith:'Vitória da fé',other:'Fim da partida'}[k];
+ const m={win:`${fname(P)}: o mundo pós-romano é teu.`,lose:`${fname(P)}: o teu povo desapareceu, absorvido pelos vizinhos.`,time:'Chegou o ano de 1143 e outro povo ficou à frente.',faith:`${fname(P)} reuniu ${RELWIN} relíquias sagradas: peregrinos de todo o Mediterrâneo afluem às tuas cidades.`,other:`${W} venceu${G.over==='faith'?` ao reunir ${RELWIN} relíquias`:''}.`}[k];
+ const cont=G.over!=='lose'?`<button class="btn" data-a="cont2">Continuar a jogar${G.endless?'':' (Idade das Trevas sem fim)'}</button>`:'';
+ modal(`<h2>${t}</h2><p>${esc(m)}</p><div class="scroll"><table><thead><tr><th>Povo</th><th class="n">Cidades</th><th class="n">Relíquias</th><th class="n">Pontuação</th></tr></thead><tbody>${rank.map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].rel||0}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div><div class="row">${cont}<button class="btn r" data-a="new">Novo jogo</button><button class="btn q" data-a="close">Ver o mapa</button></div>${cont?'<p class="sub">Continuar: o jogo segue sem data final e sem novas vitórias; só acaba se o teu povo desaparecer.</p>':''}`);
+}
+function continueGame(){
+ if(!G||!G.over||G.over==='lose')return;G.over=null;G.noWin=true;
+ if(!G.endless){G.endless=true;darkAge()}
+ log('O reino continua para lá da história conhecida.');
+ closeModal();updVis();render();if(NET.on)netPush();
+}
+
+/* ---------- save ---------- */
+function encB(a){let s='';for(let i=0;i<a.length;i+=8){let b=0;for(let k=0;k<8;k++)if(a[i+k])b|=1<<k;s+=String.fromCharCode(b)}return btoa(s)}
+function decB(s){const a=new Uint8Array(N);try{const b=atob(String(s));for(let i=0;i<N;i++)a[i]=(b.charCodeAt(i>>3)>>(i&7))&1}catch(e){}return a}
+function ser(){return{v:2,humans:G.humans,cur:G.cur,ls:G.ls||0,lastSeen:G.lastSeen||{},winner:G.winner||null,out:G.out||[],seenBy:Object.fromEntries(Object.entries(G.seenBy).map(([f,a])=>[f,encB(a)])),diff:G.diff,endless:!!G.endless,reveal:!!G.reveal,noWin:!!G.noWin,dark:!!G.dark,relics:G.relics||[],relN:G.relN||0,lastBless:G.lastBless||null,turn:G.turn,year:G.year,player:G.player,fac:G.fac,cities:G.cities,units:G.units,war:G.war,uid:G.uid,log:G.log.slice(0,60),ev:G.ev,over:G.over,props:G.props}}
+function deser(d,me){
+ if(!d||d.v!==2)throw new Error('save antigo');
+ G={...d,diff:d.diff||'normal',relics:d.relics||[],relN:d.relN||0,news:[],props:(d.props||[]).map(s=>String(s).includes('>')?String(s):s+'>'+d.player),humans:d.humans&&d.humans.length?d.humans:[d.player],lastSeen:d.lastSeen||{},seenBy:{}};
+ G.player=me||d.player;G.cur=d.cur||G.humans[0];
+ for(const f in(d.seenBy||{}))G.seenBy[f]=decB(d.seenBy[f]);
+ for(const h of[...G.humans,G.player])if(!G.seenBy[h])G.seenBy[h]=new Uint8Array(N);
+ G.seen=G.seenBy[G.player];
+ for(const f of ALLF)if(!G.fac[f])G.fac[f]={name:FD[f].n,rel:0,gold:0,sci:0,tech:[...FD[f].tech],res:null,alive:false,ni:0};
+ OCC.fill(null);CAT.fill(null);for(const c of G.cities)CAT[c.t]=c;for(const u of G.units)OCC[u.t]=u;
+ borders();updVis();sel=null;const cap=citiesOf(G.player)[0];if(cap)center(cap.t);
+}
+const loadSave=()=>{try{const s=localStorage.getItem(SAVEK),d=s?JSON.parse(s):null;return d&&d.v===2?d:null}catch(e){return null}};
+
+/* ---------- online: real players take turns, the computer plays every other people ---------- */
+const NET={ok:false,on:false,db:null,uid:null,gid:null,ver:-1,meta:null,games:[],unsub:null,host:false,loading:false,pend:null,rev:null,err:'',can:null,loaded:false,delPend:null};
+const myTurn=()=>!NET.on||(!!G&&G.cur===G.player);
+const netName=f=>{const p=NET.meta&&NET.meta.players&&NET.meta.players[f];return p&&p.name?String(p.name).slice(0,24):fname(f)};
+const netMe=m=>{if(!m||!m.players)return null;for(const f of PLAY){const p=m.players[f];if(p&&p.uid===NET.uid)return f}return null};
+function myName(){let n='';try{n=localStorage.getItem('lusitania-name')||''}catch(e){}return n.trim().slice(0,24)||'Jogador'}
+async function netInit(){
+ try{
+  if(!window.claude||!window.claude.use)return;
+  const db=await window.claude.use('db');if(!db)return;
+  const user=await window.claude.use('user');const uid=user?await user.id():null;if(!uid)return;
+  NET.db=db;NET.uid=uid;NET.ok=true;try{NET.can=user.can?await user.can('data.write'):null}catch(e){}
+  const lt=setTimeout(()=>{if(!NET.loaded){NET.err='Ainda não foi possível ler a lista de jogos.';renderLobby()}},10000);
+  db.collection('games').orderBy('upd','desc').limit(30).onSnapshot(s=>{if(!s.metadata.fromCache){NET.loaded=true;clearTimeout(lt);NET.err=''}NET.games=s.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));renderLobby()},()=>{clearTimeout(lt);NET.err='A lista de jogos online não está disponível.';renderLobby()});
+  renderLobby();
+ }catch(e){}
+}
+function netErr(e){const c=e&&e.code;toast(c==='invalid_argument'?'Sem permissão para gravar: pede ao dono da página acesso de edição.':c==='quota_exceeded'?'O espaço de dados desta página está cheio: apaga jogos antigos.':'Erro de ligação. Tenta outra vez.')}
+const gameOf=id=>NET.games.find(x=>x.id===id);
+async function netCreate(){
+ if(!NET.ok)return;const id=Date.now().toString(36)+Math.floor(R()*1e6).toString(36),now=Date.now();
+ try{await NET.db.doc('games/'+id).set({v:2,status:'lobby',host:NET.uid,hostName:myName(),players:{[pick]:{uid:NET.uid,name:myName()}},opts:{diff,endless,reveal:revealOpt},created:now,upd:now,ver:0,slot:0,nch:0,cur:null,year:409,turn:1,over:null});toast('Jogo criado. Os outros jogadores abrem esta página, escolhem «Online» e entram pela lista.')}catch(e){netErr(e)}
+}
+async function netJoin(id){
+ const g=gameOf(id);if(!g||g.status!=='lobby')return;const pl=g.players||{},me=netMe(g);
+ if(pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid)return toast('Esse povo já foi escolhido por outro jogador.');
+ const up={[pick]:{uid:NET.uid,name:myName()}};if(me&&me!==pick)up[me]=null;
+ try{await NET.db.doc('games/'+id).update({players:up,upd:Date.now()})}catch(e){netErr(e)}
+}
+async function netLeave(id){const me=netMe(gameOf(id));if(!me)return;try{await NET.db.doc('games/'+id).update({players:{[me]:null},upd:Date.now()})}catch(e){netErr(e)}}
+async function netDel(id){
+ if(NET.delPend!==id){NET.delPend=id;toast('Clica outra vez em Apagar para confirmar.');return}NET.delPend=null;
+ try{for(let s=0;s<2;s++)for(let k=0;k<12;k++)await NET.db.doc(`games/${id}/st/${s}_${k}`).delete();await NET.db.doc('games/'+id).delete();toast('Jogo apagado.')}catch(e){netErr(e)}
+}
+async function netStart(id){
+ const g=gameOf(id);if(!g||g.host!==NET.uid||g.status!=='lobby')return;
+ const pl=g.players||{},hs=PLAY.filter(f=>pl[f]&&pl[f].uid),me=netMe(g);
+ if(!me)return toast('Entra no jogo com um povo antes de começar.');
+ const o=g.opts||{};diff=['facil','normal','dificil'].includes(o.diff)?o.diff:'normal';endless=!!o.endless;revealOpt=!!o.reveal;
+ NET.gid=id;NET.on=true;NET.host=true;NET.meta=g;NET.ver=0;NET.rev=null;
+ newGame(me,hs);
+ if(!await netPush()){netClose();startScreen();return}
+ netSub(id);begin();netNews();
+}
+function netOpen(id){const g=gameOf(id);if(!g||!netMe(g))return;NET.gid=id;NET.on=true;NET.ver=-1;NET.meta=g;NET.host=g.host===NET.uid;NET.rev=null;G=null;toast('A carregar o jogo…');netSub(id)}
+function netSub(id){
+ if(NET.unsub)NET.unsub();
+ NET.unsub=NET.db.doc('games/'+id).onSnapshot(s=>{
+  if(!NET.on||NET.gid!==id)return;
+  if(!s.exists){toast('Este jogo foi apagado.');netClose();startScreen();return}
+  const m=s.data();NET.meta=m;NET.host=m.host===NET.uid;
+  if(m.status==='play'&&(m.ver|0)>NET.ver)netLoad(m);else if(G)render();
+ },()=>toast('Perdeu-se a ligação ao jogo. Volta a abrir a página.'));
+}
+async function netLoad(m){
+ if(NET.loading){NET.pend=m;return}NET.loading=true;
+ try{
+  const parts=[];for(let k=0;k<(m.nch|0);k++){const s=await NET.db.doc(`games/${NET.gid}/st/${m.slot|0}_${k}`).get();if(!s.exists)throw new Error('parte em falta');parts.push(String(s.data().s||''))}
+  const me=netMe(m);if(!me)throw new Error('não estás neste jogo');
+  const first=!G||NET.ver<0,camS={...cam};
+  deser(JSON.parse(parts.join('')),me);
+  if(!first){Object.assign(cam,camS);clampCam()}
+  if(NET.rev!=null){G.reveal=NET.rev;updVis()}
+  NET.ver=m.ver|0;
+  if(first)begin();
+  render();
+  if(G.over)endModal();else if(myTurn()){nextUnit();render();netNews()}else if(first)closeModal();
+  if(!G.fac[G.player].alive)toast('O teu povo desapareceu: podes continuar a ver a partida.');
+ }catch(e){toast('Não foi possível carregar o jogo.')}
+ NET.loading=false;if(NET.pend){const p=NET.pend;NET.pend=null;if((p.ver|0)>NET.ver)netLoad(p)}
+}
+async function netPush(){
+ const ref=NET.db.doc('games/'+NET.gid);
+ try{
+  const m=(await ref.get()).data();
+  if(!m||(m.ver|0)!==Math.max(0,NET.ver)){toast('Outro jogador gravou primeiro: a carregar o estado atual.');NET.ver=-1;if(m)netLoad(m);return false}
+  const s=JSON.stringify(ser()),CH=90000,n=Math.ceil(s.length/CH),nv=(m.ver|0)+1,slot=nv%2;
+  for(let k=0;k<n;k++)await NET.db.doc(`games/${NET.gid}/st/${slot}_${k}`).set({s:s.slice(k*CH,(k+1)*CH)});
+  await ref.update({ver:nv,slot,nch:n,cur:G.cur,year:G.year,turn:G.turn,over:G.over||null,status:'play',upd:Date.now()});
+  NET.ver=nv;return true;
+ }catch(e){netErr(e);NET.ver=-1;if(NET.meta)netLoad(NET.meta);return false}
+}
+function netClose(){if(NET.unsub)NET.unsub();NET.unsub=null;NET.on=false;NET.gid=null;NET.ver=-1;NET.meta=null;G=null;sel=null}
+const optTxt=o=>{o=o||{};return [{facil:'Fácil',normal:'Normal',dificil:'Difícil'}[o.diff]||'Normal',o.endless?'Idade das Trevas sem fim':'até 1143',o.reveal?'mapa revelado':'com nevoeiro'].join(' · ')};
+function renderLobby(){
+ const box=$('#onl'),el=$('#online');if(!box||!el)return;
+ box.hidden=mode!=='online';$('#solo').hidden=mode!=='solo';
+ const nn=$('#nname');if(nn&&!nn.value&&document.activeElement!==nn)nn.value=myName()==='Jogador'?'':myName();
+ $('#ncBtn').textContent=`Criar jogo online com ${FD[pick].n}`;$('#ncBtn').disabled=!NET.ok||NET.can===false;
+ if(!NET.ok){el.innerHTML='<p class="sub">O jogo online só funciona com esta página aberta no claude.ai, com sessão iniciada. A ligar…</p>';return}
+ let h='';
+ if(NET.can===false)h+='<p class="sub">Tens acesso só de leitura a esta página: podes ver os jogos, mas não criar nem jogar. Pede ao dono acesso de edição.</p>';
+ if(NET.err)h+=`<p class="sub">${esc(NET.err)}</p>`;
+ const L=NET.games.filter(g=>g.status==='lobby'||g.status==='play');
+ if(!L.length)h+=NET.loaded?'<p class="sub">Ainda não há jogos. Cria um e diz aos outros jogadores para abrirem esta página.</p>':'<p class="sub">A carregar a lista de jogos…</p>';
+ for(const g of L){
+  const pl=g.players||{},fs=PLAY.filter(f=>pl[f]&&pl[f].uid),me=netMe(g),host=g.host===NET.uid,taken=pl[pick]&&pl[pick].uid&&pl[pick].uid!==NET.uid,gid=esc(g.id);
+  const chips=fs.map(f=>`<span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(FD[f].n)}: ${esc(String(pl[f].name||'?').slice(0,24))}${g.status==='play'&&g.cur===f&&!g.over?' ◀':''}</span>`).join('');
+  const cf=PLAY.includes(g.cur)?g.cur:null;
+  const st=g.status==='lobby'?'à espera de jogadores':`ano ${+g.year||409}${g.over?' · terminado':cf?` · vez de ${esc(FD[cf].n)}`:''}`;
+  let b='';
+  if(g.status==='lobby'){
+   if(!me)b+=`<button class="btn" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>Entrar com ${esc(FD[pick].n)}</button>`;
+   else{if(pick!==me)b+=`<button class="btn q" data-a="njoin" data-v="${gid}" ${taken?'disabled':''}>Mudar para ${esc(FD[pick].n)}</button>`;b+=`<button class="btn q" data-a="nleave" data-v="${gid}">Sair</button>`}
+   if(host)b+=`<button class="btn r" data-a="nstart" data-v="${gid}" ${me?'':'disabled'}>Começar (${fs.length} jogador${fs.length>1?'es':''})</button>`;
+  }else if(me)b+=`<button class="btn r" data-a="nopen" data-v="${gid}">${g.cur===me&&!g.over?'Jogar: é a tua vez':'Abrir'}</button>`;
+  if(host)b+=`<button class="btn q" data-a="ndel" data-v="${gid}">Apagar</button>`;
+  h+=`<div class="lob"><div><b>Jogo de ${esc(String(g.hostName||'?').slice(0,24))}</b> <span class="sub">· ${st} · ${esc(optTxt(g.opts))}</span></div><div class="lch">${chips||'<span class="sub">sem jogadores</span>'}</div>${b?`<div class="row" style="margin-top:6px">${b}</div>`:''}</div>`;
+ }
+ el.innerHTML=h;
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='nname'){try{localStorage.setItem('lusitania-name',e.target.value.trim().slice(0,24))}catch(x){}}});
+
+/* ---------- rendering ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1;
+const CORN=[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-30);return[Math.cos(a),Math.sin(a)]});
+function hexPath(x,y,s){ctx.beginPath();for(let k=0;k<6;k++){const[a,b]=CORN[k];k?ctx.lineTo(x+a*s,y+b*s):ctx.moveTo(x+a*s,y+b*s)}ctx.closePath()}
+function lum(h){const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255}
+let PREV=null;
+function prevCities(){if(PREV)return PREV;PREV=[];for(const f in START)for(const[n,lon,lat]of START[f]){let b=0,bd=1e9;for(const t of T){if(!t.land)continue;const d=((t.lon-lon)*KX)**2+(t.lat-lat)**2;if(d<bd){bd=d;b=t.i}}PREV.push({name:n,own:f,t:b,pop:2,bld:[],cap:false})}return PREV}
+function center(t){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.x=T[t].x*cam.z-W/2;cam.y=T[t].y*cam.z-H/2;clampCam()}
+function minZ(){const W=cv.clientWidth||800,H=cv.clientHeight||600;return Math.max(W/(SQ3*S*(COLS+.5)),H/(1.5*S*ROWS+S))*.98}
+function clampCam(){const W=cv.clientWidth||800,H=cv.clientHeight||600;cam.z=Math.min(220,Math.max(minZ(),cam.z));const mw=(SQ3*S*(COLS+.5))*cam.z,mh=(1.5*S*ROWS+S)*cam.z;cam.x=Math.max(Math.min(cam.x,mw-W),Math.min(0,mw-W));cam.y=Math.max(Math.min(cam.y,mh-H),Math.min(0,mh-H));if(mw<W)cam.x=(mw-W)/2;if(mh<H)cam.y=(mh-H)/2}
+function details(t,x,y,s){
+ if(s<8)return;const k=s/20;
+ if(t.ter===FOREST){ctx.fillStyle='#2f4a22';for(const[dx,dy]of[[-6,2],[5,3],[0,-5]]){ctx.beginPath();ctx.moveTo(x+dx*k,y+(dy-7)*k);ctx.lineTo(x+(dx+5)*k,y+(dy+3)*k);ctx.lineTo(x+(dx-5)*k,y+(dy+3)*k);ctx.fill()}}
+ else if(t.ter===HILLS){ctx.strokeStyle='#76603a';ctx.lineWidth=Math.max(1,1.6*k);for(const[dx,dy]of[[-5,3],[5,-2]]){ctx.beginPath();ctx.arc(x+dx*k,y+(dy+4)*k,6*k,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}}
+ else if(t.ter===MOUNT){ctx.fillStyle='#62564a';ctx.beginPath();ctx.moveTo(x-11*k,y+8*k);ctx.lineTo(x,y-11*k);ctx.lineTo(x+11*k,y+8*k);ctx.fill();ctx.fillStyle='#7b6e60';ctx.beginPath();ctx.moveTo(x,y-11*k);ctx.lineTo(x+11*k,y+8*k);ctx.lineTo(x+2*k,y+8*k);ctx.fill();ctx.fillStyle='#f1ebe0';ctx.beginPath();ctx.moveTo(x-3.6*k,y-5*k);ctx.lineTo(x,y-11*k);ctx.lineTo(x+3.6*k,y-5*k);ctx.fill()}
+ else if(t.ter===DESERT){ctx.fillStyle='#c4a36a';for(const[dx,dy]of[[-6,-2],[4,-5],[1,5],[7,3]]){ctx.fillRect(x+dx*k,y+dy*k,1.6*k,1.6*k)}}
+ else if(t.ter===COAST&&s>14){ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-6*k,y);ctx.quadraticCurveTo(x-3*k,y-3*k,x,y);ctx.quadraticCurveTo(x+3*k,y+3*k,x+6*k,y);ctx.stroke()}
+}
+function glyph(g,x,y,s,col){
+ ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=Math.max(1.4,s*.13);ctx.lineCap='round';ctx.lineJoin='round';const k=s/10;ctx.beginPath();
+ if(g==='club'){ctx.moveTo(x-4*k,y+5*k);ctx.lineTo(x+3*k,y-4*k);ctx.stroke();ctx.beginPath();ctx.arc(x+3.4*k,y-4.4*k,2.2*k,0,7);ctx.fill()}
+ else if(g==='spear'){ctx.moveTo(x,y+6*k);ctx.lineTo(x,y-3*k);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-7*k);ctx.lineTo(x+2.6*k,y-2.6*k);ctx.lineTo(x-2.6*k,y-2.6*k);ctx.fill()}
+ else if(g==='bow'){ctx.arc(x-2*k,y,6*k,-1.1,1.1);ctx.stroke();ctx.beginPath();ctx.moveTo(x+.7*k,y-5.3*k);ctx.lineTo(x+.7*k,y+5.3*k);ctx.moveTo(x-5*k,y);ctx.lineTo(x+5*k,y);ctx.stroke()}
+ else if(g==='horse'||g==='horse2'){ctx.arc(x,y,5*k,Math.PI*.85,Math.PI*2.15);ctx.stroke();if(g==='horse2'){ctx.beginPath();ctx.moveTo(x-5*k,y+5.5*k);ctx.lineTo(x+5*k,y+5.5*k);ctx.stroke()}}
+ else if(g==='shield'){ctx.rect(x-4*k,y-5.5*k,8*k,11*k);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-5.5*k);ctx.lineTo(x,y+5.5*k);ctx.stroke()}
+ else if(g==='wheel'){ctx.arc(x,y,5*k,0,7);ctx.stroke();ctx.beginPath();for(let a=0;a<3;a++){const r=a*Math.PI/3;ctx.moveTo(x+Math.cos(r)*5*k,y+Math.sin(r)*5*k);ctx.lineTo(x-Math.cos(r)*5*k,y-Math.sin(r)*5*k)}ctx.stroke()}
+ else if(g==='house'){ctx.moveTo(x-5*k,y+5*k);ctx.lineTo(x-5*k,y-1*k);ctx.lineTo(x,y-6*k);ctx.lineTo(x+5*k,y-1*k);ctx.lineTo(x+5*k,y+5*k);ctx.closePath();ctx.stroke()}
+}
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#132f44';ctx.fillRect(0,0,W,H);
+ const z=cam.z,hs=S*z,pre=!G;
+ const r0=Math.max(0,Math.floor((cam.y/z-S)/(1.5*S))-1),r1=Math.min(ROWS-1,Math.ceil((cam.y+H)/z/(1.5*S))+1);
+ const c0=Math.max(0,Math.floor(cam.x/z/(SQ3*S))-1),c1=Math.min(COLS-1,Math.ceil((cam.x+W)/z/(SQ3*S))+1);
+ const L=[];for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)L.push(r*COLS+c);
+ const seen=i=>pre||isSeen(i),vis=i=>pre||VIS[i];
+ for(const i of L){const t=T[i],x=t.x*z-cam.x,y=t.y*z-cam.y;hexPath(x,y,hs+.6);
+  if(!seen(i)){ctx.fillStyle='#0c1216';ctx.fill();continue}
+  ctx.fillStyle=TCOL[t.ter];ctx.fill();
+  if(t.land){const a=(t.v-.5)*.22;ctx.fillStyle=a>0?`rgba(0,0,0,${a})`:`rgba(255,250,230,${-a})`;ctx.fill()}
+  details(t,x,y,hs)}
+ if(!pre){
+  for(const i of L){const o=OWN[i];if(!o||!isSeen(i))continue;const t=T[i],x=t.x*z-cam.x,y=t.y*z-cam.y,col=FD[o].col;
+   hexPath(x,y,hs+.6);ctx.fillStyle=col+'33';ctx.fill();
+   ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,hs*.13);ctx.lineCap='round';
+   for(const[d,j]of NB[i])if(OWN[j]!==o){const[a,b]=EDGE[d],s=hs*.9;ctx.beginPath();ctx.moveTo(x+CORN[a][0]*s,y+CORN[a][1]*s);ctx.lineTo(x+CORN[b][0]*s,y+CORN[b][1]*s);ctx.stroke()}}
+  for(const i of L)if(isSeen(i)&&!VIS[i]){const t=T[i];hexPath(t.x*z-cam.x,t.y*z-cam.y,hs+.6);ctx.fillStyle='rgba(8,12,16,.45)';ctx.fill()}
+ }
+ const su=selUnit();
+ if(su&&su.own===G.player&&su.mv>0){const rc=reach(su);ctx.lineWidth=1.5;
+  for(const[j]of rc){const t=T[j];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;hexPath(t.x*z-cam.x,t.y*z-cam.y,hs*.92);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.stroke()}
+  if(isMil(su))for(const[,j]of NB[su.t]){const e=OCC[j],ct=CAT[j],o=e?e.own:ct?ct.own:null;if(!o||o===su.own||!atWar(su.own,o)||(!VIS[j]))continue;const t=T[j];hexPath(t.x*z-cam.x,t.y*z-cam.y,hs*.9);ctx.strokeStyle='#ff4b3e';ctx.lineWidth=Math.max(2.5,hs*.14);ctx.stroke()}}
+ if(su&&su.own===G.player&&hover>=0&&hover!==su.t){const p=findPath(su,hover);if(p){let mv=su.mv,turn=0;for(const j of p){const c=enterCost(su.own,j);if(mv<=0){turn++;mv=ut(su).m}mv-=c;const t=T[j];ctx.fillStyle=turn?'rgba(241,230,204,.55)':'#fff';ctx.beginPath();ctx.arc(t.x*z-cam.x,t.y*z-cam.y,Math.max(2.5,hs*.16),0,7);ctx.fill()}}}
+ drawLabels(z,hs,W,H,pre);
+ const cities=pre?prevCities():G.cities;
+ for(const c of cities){if(!seen(c.t))continue;const t=T[c.t];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;
+  const x=t.x*z-cam.x,y=t.y*z-cam.y,col=FD[c.own].col,s=Math.max(5,hs*.62);
+  if(hs<9){ctx.fillStyle=col;ctx.strokeStyle='#1a1410';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,Math.max(3.5,hs*.5),0,7);ctx.fill();ctx.stroke();continue}
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+s*.15,y+s*.85,s*1.05,s*.32,0,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.strokeStyle=c.bld.includes('muralhas')?'#f1e6cc':'#1a1410';ctx.lineWidth=Math.max(1.5,s*.14);
+  ctx.beginPath();ctx.rect(x-s,y-s*.55,s*2,s*1.3);ctx.fill();ctx.stroke();
+  for(let k=0;k<4;k++){ctx.beginPath();ctx.rect(x-s+k*s*.58,y-s*.88,s*.3,s*.33);ctx.fill();ctx.stroke()}
+  ctx.fillStyle=lum(col)>.6?'#1d140f':'#fff';ctx.font=`700 ${Math.round(s*.85)}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.pop,x,y+s*.12);
+  if(c.cap){ctx.fillStyle='#f1e6cc';ctx.beginPath();ctx.arc(x+s,y-s*.88,s*.24,0,7);ctx.fill()}
+  const fs=Math.max(11,Math.min(15,hs*.48));ctx.font=`700 ${fs}px Cinzel,Georgia,serif`;const w=ctx.measureText(c.name).width+10,ly=y+s*.95+fs*.75;
+  ctx.fillStyle='rgba(28,20,16,.86)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,ly-fs*.68,w,fs*1.36,4):ctx.rect(x-w/2,ly-fs*.68,w,fs*1.36);ctx.fill();
+  ctx.fillStyle=col;ctx.fillRect(x-w/2,ly-fs*.68,3,fs*1.36);ctx.fillStyle='#f1e6cc';ctx.fillText(c.name,x+1,ly+1)}
+ if(!pre&&G.relics)for(const r of G.relics){if(!isSeen(r.t))continue;const t=T[r.t];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;
+  const x=t.x*z-cam.x,y=t.y*z-cam.y,s=Math.max(5,hs*.45);
+  ctx.fillStyle='rgba(244,197,66,.28)';ctx.beginPath();ctx.arc(x,y,s*1.35,0,7);ctx.fill();
+  ctx.fillStyle='#f4c542';ctx.strokeStyle='#3a2508';ctx.lineWidth=Math.max(1.5,s*.16);ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.75,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s*.75,y);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.lineWidth=Math.max(1.3,s*.17);ctx.beginPath();ctx.moveTo(x,y-s*.55);ctx.lineTo(x,y+s*.55);ctx.moveTo(x-s*.32,y-s*.15);ctx.lineTo(x+s*.32,y-s*.15);ctx.stroke()}
+ if(!pre)for(const u of G.units){if(!VIS[u.t])continue;const t=T[u.t];if(t.c<c0||t.c>c1||t.r<r0||t.r>r1)continue;
+  const inC=!!CAT[u.t],r=Math.max(5,hs*(inC?.4:.52));let x=t.x*z-cam.x,y=t.y*z-cam.y;if(inC){x-=hs*.62;y-=hs*.5}
+  const col=FD[u.own].col,isS=su===u;
+  if(isS){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke()}
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+1,y+r*.9,r*.9,r*.3,0,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.strokeStyle='#1a1410';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+  glyph(UT[u.type].g,x,y,r*.95,lum(col)>.6?'#1d140f':'#fff');
+  if(u.hp<10){ctx.fillStyle='#1a1410';ctx.fillRect(x-r,y+r+2,r*2,4);ctx.fillStyle=u.hp>5?'#8fbf4a':u.hp>2?'#e0a33a':'#d0343f';ctx.fillRect(x-r,y+r+2,r*2*u.hp/10,4)}
+  if(u.own===G.player&&u.mv>0&&!u.fort&&u.go<0){ctx.fillStyle='#fff';ctx.strokeStyle='#1a1410';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+r*.75,y-r*.75,Math.max(2.5,r*.22),0,7);ctx.fill();ctx.stroke()}
+  if(u.fort){ctx.strokeStyle='#f1e6cc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+2,Math.PI*.15,Math.PI*.85);ctx.stroke()}}
+}
+const LBL=[
+ [-7.75,39.35,[[0,'Lusitânia'],[868,'Portucale'],[1139,'Portugal']]],[-7.6,42.75,[[0,'Gallaecia'],[722,'Galiza']]],[-5.2,37.75,[[0,'Baetica'],[711,'Al-Andalus']]],
+ [-2.6,39.1,[[0,'Carthaginensis']]],[-1.4,41.75,[[0,'Tarraconensis'],[824,'Aragão']]],[-5.3,43.05,[[0,'Cantábria'],[722,'Astúrias']]],
+ [.2,45.3,[[0,'Aquitania']]],[2.6,47.6,[[0,'Gallia'],[500,'Francia']]],[4.3,44.25,[[0,'Narbonensis'],[507,'Septimânia']]],[6.2,49.4,[[0,'Belgica'],[600,'Austrásia']]],
+ [11.4,43.2,[[0,'Italia']]],[14.2,37.45,[[0,'Sicilia']]],[17.4,44.4,[[0,'Illyricum']]],[22.2,41.1,[[0,'Macedonia']]],[22.2,38.5,[[0,'Achaea']]],[25.8,42.1,[[0,'Thracia']]],
+ [28.6,38.2,[[0,'Asia']]],[-1.6,52.4,[[0,'Britannia'],[927,'Inglaterra']]],[-8,53.1,[[0,'Hibernia']]],[-4.4,57.1,[[0,'Caledonia'],[843,'Escócia']]],[9.5,52.2,[[0,'Germania'],[772,'Saxónia']]],[15.5,57.6,[[0,'Scandia']]],[22.5,53.2,[[0,'Sarmatia']]],[30.5,49.5,[[0,'Scythia']]],
+ [-27,39.4,[[0,'Açores']]],[-16.5,33.5,[[0,'Madeira']]],[-15.6,29.3,[[0,'Insulae Fortunatae'],[1000,'Canárias']]],[33.3,35.75,[[0,'Cyprus']]],[31,30.4,[[0,'Aegyptus'],[641,'Egipto']]],[33,38.7,[[0,'Anatolia']]],
+ [-5,33.3,[[0,'Mauretania'],[711,'Al-Maghrib']]],[2.5,35.5,[[0,'Caesariensis']]],[9.4,34.6,[[0,'Africa'],[698,'Ifríquia']]],[22.4,31.9,[[0,'Cyrenaica']]],[15.5,31.3,[[0,'Tripolitania']]]
+];
+function drawLabels(z,hs,W,H,pre){
+ const yr=pre?409:G.year,fs=Math.max(13,Math.min(34,hs*1.05));
+ ctx.font=`700 ${fs}px Cinzel,Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const[lon,lat,names]of LBL){let n=names[0][1];for(const[y,v]of names)if(yr>=y)n=v;
+  const x=(lon-LON0)*KX*z-cam.x,y=(LAT1-lat)*z-cam.y;if(x<-200||y<-50||x>W+200||y>H+50)continue;
+  if(!pre){const i=tileAt(x,y);if(i<0||!isSeen(i))continue}
+  const port=n==='Portugal'||n==='Portucale'||n==='Lusitânia';
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(241,230,204,.35)';ctx.strokeText(n,x,y);
+  ctx.fillStyle=port?'rgba(20,30,70,.72)':'rgba(40,26,14,.55)';ctx.fillText(n,x,y)}
+}
+let raf=0;function redraw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function resize(){dpr=window.devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);clampCam();draw()}
+const ro=new ResizeObserver(resize);ro.observe($('#stage'));
+
+/* ---------- UI ---------- */
+const selUnit=()=>sel&&sel.k==='u'?G.units.find(u=>u.id===sel.id)||null:null;
+const selCity=()=>sel&&sel.k==='c'?G.cities.find(c=>c.id===sel.id)||null:null;
+function waiting(){return G?unitsOf(G.player).filter(u=>u.mv>0&&!u.fort&&u.go<0):[]}
+function nextUnit(cur){const w=waiting().filter(u=>u!==cur);if(w.length){sel={k:'u',id:w[0].id};const t=T[w[0].t],W=cv.clientWidth,H=cv.clientHeight,x=t.x*cam.z-cam.x,y=t.y*cam.z-cam.y;if(x<40||y<40||x>W-40||y>H-40)center(w[0].t)}}
+function renderTop(){
+ const P=G.player,F=G.fac[P],inc=income(P);
+ $('#hFac').innerHTML=`<i class="sw" style="background:${FD[P].col}"></i>${esc(fname(P))}`;
+ $('#hYear').innerHTML=`<b>Ano ${G.year}</b> <small>turno ${G.turn}</small>`;
+ $('#hGold').innerHTML=`Ouro <b>${F.gold}</b> <small>${inc.g>=0?'+':''}${inc.g}</small>`;
+ $('#hSci').innerHTML=F.res?`${esc(TBY[F.res].n)} <b>${Math.min(F.sci,techCost(P,F.res))}/${techCost(P,F.res)}</b> <small>+${inc.s}</small>`:`Ciência <b>${F.sci}</b> <small>+${inc.s}, sem investigação</small>`;
+ const hn=$('#hNet');hn.hidden=!NET.on;if(NET.on)hn.innerHTML=G.over?'Partida terminada':myTurn()?'<b>É a tua vez</b>':`Vez de <b>${esc(netName(G.cur))}</b>`;
+ $('#endT').classList.toggle('wait',NET.on&&!myTurn());
+ const hr=$('#hRel');hr.hidden=!G.endless&&!F.rel;hr.innerHTML=`Relíquias <b>${F.rel||0}</b>${G.endless&&!G.noWin?`<small>/${RELWIN}</small>`:''}`;
+ $('#revB').textContent=G.reveal?'Esconder mapa':'Revelar mapa';
+ const w=waiting().length;if(NET.on&&!myTurn())$('#endS').textContent='à espera de '+netName(G.cur);else $('#endS').textContent=w?`${w} unidade${w>1?'s':''} à espera`:'todas as ordens dadas';
+}
+function unitPanel(u){
+ const s=ut(u),mine=u.own===G.player,c=CAT[u.t];
+ return `<h2>${esc(s.n)}</h2><div class="sub">${esc(fname(u.own))}${u.fort?' · fortificada':''}</div>
+ <div class="kv"><span>Ataque</span><span>${s.a}</span><span>Defesa</span><span>${s.d}</span><span>Movimento</span><span>${u.mv} de ${s.m}</span><span>Vida</span><span>${u.hp}/10</span><span>Terreno</span><span>${TERN[T[u.t].ter]}${DEFM[T[u.t].ter]!==1?` (defesa ×${DEFM[T[u.t].ter]})`:''}</span></div>
+ ${UDESC[u.type]?`<p class="sub">${UDESC[u.type]}</p>`:''}
+ ${mine?`<div class="row">${u.type==='colono'?(siteOk(u.t,u.own)?`<button class="btn" data-a="found">Fundar cidade (B)</button>`:`<button class="btn" data-a="sendc" data-v="${u.id}">Ir para um bom local</button>`):`<button class="btn q" data-a="fort">Fortificar (F)</button>`}<button class="btn q" data-a="skip">Saltar (Espaço)</button>${u.go>=0?`<button class="btn q" data-a="stop">Cancelar ordem</button>`:''}${c&&c.own===u.own?`<button class="btn q" data-a="selcity" data-v="${c.id}">Ver ${esc(c.name)}</button>`:''}<button class="btn q" data-a="disband">Dissolver</button></div><p class="sub">Clica no mapa para mover. Mover contra inimigos é atacar.</p>`:''}`;
+}
+function cityPanel(c){
+ const mine=c.own===G.player,y=cityY(c),need=foodNeed(c),sur=y.f-c.pop*2;
+ let h=`<h2>${esc(c.name)}</h2><div class="sub">${esc(fname(c.own))}${c.cap?' · capital':''}${c.romanized?' · população hispano-romana':''}</div>
+ <div class="kv"><span>População</span><span>${c.pop}${c.pop>=8&&!c.bld.includes('aqueduto')?' (precisa de aqueduto)':''}</span><span>Comida</span><span>${y.f} (${sur>=0?'+':''}${sur})</span><span>Produção</span><span>${y.p}</span><span>Ouro</span><span>${y.g}</span><span>Ciência</span><span>${y.s}</span></div>
+ <div class="sub" style="margin-top:8px">Crescimento ${c.food}/${need}</div><div class="bar f"><i style="width:${Math.min(100,c.food/need*100)}%"></i></div>`;
+ if(c.bld.length)h+=`<div class="sub">Edifícios: ${c.bld.map(b=>BT[b].n).join(', ')}</div>`;
+ if(!mine)return h;
+ const cost=buildCost(c.own,c.build),nm=c.build?(c.build.k==='u'?utOf(c.own,c.build.id).n:BT[c.build.id].n):'nada',buy=c.build?Math.max(0,(cost-c.prod)*2):0;
+ h+=`<h3>Em produção: ${esc(nm)}</h3>${c.build?`<div class="bar p"><i style="width:${Math.min(100,c.prod/cost*100)}%"></i></div><div class="row" style="margin-top:0"><span class="sub" style="align-self:center;flex:1">${c.prod}/${cost} · ${Math.max(1,Math.ceil((cost-c.prod)/Math.max(1,y.p)))} turnos</span><button class="btn q" data-a="buy" ${buy>G.fac[c.own].gold||!buy?'disabled':''}>Comprar (${buy} ouro)</button></div>`:`<p class="sub">Escolhe o que produzir.</p>`}<h3>Unidades</h3><div class="opts">`;
+ for(const k in UT){if(!avail(c.own,k))continue;const s=utOf(c.own,k),on=c.build&&c.build.k==='u'&&c.build.id===k;
+  h+=`<button class="opt${on?' on':''}" data-a="build" data-v="u:${k}" ${k==='colono'&&c.pop<2?'disabled':''}><span>${esc(s.n)}</span><span class="n">${s.c} · ${Math.ceil(s.c/Math.max(1,y.p))}t</span><small>${s.a?`Ataque ${s.a} · Defesa ${s.d} · Mov. ${s.m}`:UDESC[k]}${s.n!==UT[k].n?' · unidade única':''}</small></button>`}
+ h+=`</div><h3>Edifícios</h3><div class="opts">`;
+ for(const k in BT){if(!canBuild(c,{k:'b',id:k}))continue;const b=BT[k],co=buildCost(c.own,{k:'b',id:k}),on=c.build&&c.build.k==='b'&&c.build.id===k;
+  h+=`<button class="opt${on?' on':''}" data-a="build" data-v="b:${k}"><span>${b.n}</span><span class="n">${co} · ${Math.ceil(co/Math.max(1,y.p))}t</span><small>${b.d}</small></button>`}
+ return h+'</div>';
+}
+function overPanel(){
+ const P=G.player,cs=citiesOf(P);
+ return `<h2>${esc(fname(P))}</h2><div class="sub">${esc(FD[P].trait||'')}</div>
+ <h3>Cidades</h3><div class="clist">${cs.map(c=>{const y=cityY(c),nm=c.build?(c.build.k==='u'?utOf(P,c.build.id).n:BT[c.build.id].n):'sem produção';return `<button class="opt" data-a="selcity" data-v="${c.id}"><span>${esc(c.name)} <span class="sub">${c.pop}</span></span><span class="n">+${y.p} prod.</span><small>${esc(nm)}</small></button>`}).join('')||'<p class="sub">Sem cidades. Usa os colonos para fundar uma.</p>'}</div>
+ <h3>Crónica</h3><ul class="log">${G.log.slice(0,30).map(l=>`<li><b>${l.y}</b> ${esc(l.m)}</li>`).join('')}</ul>`;
+}
+function renderSide(){
+ const u=selUnit(),c=selCity();let h=u?unitPanel(u):c?cityPanel(c):overPanel();
+ if(u||c)h+=`<div class="row"><button class="btn q" data-a="desel">Voltar ao reino</button></div>`;
+ $('#side').innerHTML=h;
+}
+function render(){if(!G){$('#adv').innerHTML='';redraw();return}renderTop();renderSide();renderAdv();redraw()}
+function modal(h){$('#mb').innerHTML=h;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true}
+function techModal(){
+ const P=G.player,F=G.fac[P];
+ modal(`<h2>Tecnologia</h2><p class="sub">Ciência acumulada: ${F.sci}. Escolhe a próxima descoberta; o custo sobe com cada técnica conhecida.</p><div class="tt">${TECH.map(t=>{const k=has(P,t.id),can=canRes(P,t.id),on=F.res===t.id;return `<button class="opt${on?' on':''}" data-a="res" data-v="${t.id}" ${k||!can?'disabled':''}><span>${t.n}</span><span class="n">${k?'conhecida':techCost(P,t.id)}</span><small>${t.d}${t.req.length&&!k?` · requer ${t.req.map(r=>TBY[r].n).join(', ')}`:''}</small></button>`}).join('')}</div>`);
+}
+function diploModal(){
+ const P=G.player,pp=power(P);
+ const rows=ALLF.filter(f=>f!==P&&f!=='ind'&&G.fac[f].alive).map(f=>{const w=atWar(P,f);return `<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}${NET.on&&isH(f)?` · ${esc(netName(f))}`:''}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${Math.round(power(f)/Math.max(1,pp)*100)}%</td><td>${w?'Guerra':'Paz'}</td><td>${w?`<button class="btn q" data-a="peace" data-v="${f}">Propor paz</button>`:`<button class="btn r" data-a="war" data-v="${f}">Declarar guerra</button>`}</td></tr>`}).join('');
+ modal(`<h2>Diplomacia</h2><p class="sub">Força relativa à tua. As cidades romanizadas independentes podem ser atacadas por todos.</p><div class="scroll"><table><thead><tr><th>Povo</th><th class="n">Cidades</th><th class="n">Força</th><th>Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`);
+}
+function menuModal(){
+ modal(`<h2>Menu</h2>${NET.on?'<p class="sub">Jogo online: cada turno fica gravado para todos os jogadores.</p><div class="row"><button class="btn r" data-a="new">Sair para o ecrã inicial</button></div>':'<p class="sub">O jogo é guardado automaticamente no fim de cada turno, neste navegador.</p><div class="row"><button class="btn" data-a="save">Guardar agora</button><button class="btn q" data-a="load">Carregar o último</button><button class="btn r" data-a="new">Novo jogo</button></div>'}
+ <h3 class="cz" style="margin-top:16px">Pontuações</h3><div class="scroll"><table><thead><tr><th>Povo</th><th class="n">Cidades</th><th class="n">Técnicas</th><th class="n">Pontos</th></tr></thead><tbody>${ALLF.filter(f=>f!=='ind'&&G.fac[f].alive).sort((a,b)=>score(b)-score(a)).map(f=>`<tr><td><span class="chip"><i class="sw" style="background:${FD[f].col}"></i>${esc(fname(f))}</span></td><td class="n">${citiesOf(f).length}</td><td class="n">${G.fac[f].tech.length}</td><td class="n">${score(f)}</td></tr>`).join('')}</tbody></table></div>
+ <h3 class="cz" style="margin-top:16px">Terrenos</h3><div class="scroll"><table><thead><tr><th>Terreno</th><th class="n">Comida</th><th class="n">Prod.</th><th class="n">Ouro</th><th class="n">Mov.</th><th class="n">Defesa</th></tr></thead><tbody>${[1,2,3,4,5,6,7].map(i=>`<tr><td>${TERN[i]}</td><td class="n">${YLD[i][0]}</td><td class="n">${YLD[i][1]}</td><td class="n">${YLD[i][2]}</td><td class="n">${MOVC[i]}</td><td class="n">×${DEFM[i]}</td></tr>`).join('')}</tbody></table></div>`);
+}
+function startScreen(){
+ $('#start').hidden=false;
+ $('#picks').innerHTML=PLAY.map(f=>`<button class="pick${f===pick?' on':''}" data-a="pick" data-v="${f}"><span class="cz"><i class="sw" style="background:${FD[f].col}"></i>${FD[f].n}</span><small>${START[f].map(s=>s[0]).join(', ')}</small><small>${FD[f].trait}</small><small>Unidade única: ${FD[f].uu.n} (${FD[f].uu.a}/${FD[f].uu.d})</small></button>`).join('');
+ $('#diffs').innerHTML=[['facil','Fácil','as tuas unidades +30%, menos guerras'],['normal','Normal','sem bónus'],['dificil','Difícil','inimigos +20%']].map(([k,n,d])=>`<button class="opt${k===diff?' on':''}" style="flex:1 1 150px" data-a="diff" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
+ const optRow=(L,cur,a)=>L.map(([k,n,d])=>`<button class="opt${k===cur?' on':''}" style="flex:1 1 200px" data-a="${a}" data-v="${k}"><span>${n}</span><small>${d}</small></button>`).join('');
+ $('#durs').innerHTML=optRow([['fim','Até 1143','vitória por conquista ou maior pontuação em 1143'],['eterna','Idade das Trevas sem fim','sem data final; relíquias sagradas espalhadas pelo mapa (reúne 12 para vencer)']],endless?'eterna':'fim','dur');
+ $('#maps').innerHTML=optRow([['nevoa','Com nevoeiro','só vês o que exploras'],['revelado','Mapa revelado','vês todo o mapa e todas as unidades (podes mudar durante o jogo)']],revealOpt?'revelado':'nevoa','mapo');
+ $('#modes').innerHTML=optRow([['solo','Sozinho contra o computador','todos os outros povos são jogados pelo computador; o jogo fica guardado neste navegador'],['online','Online com jogadores reais','cada pessoa escolhe um povo e joga à vez, no seu navegador; os povos que ninguém escolher são jogados pelo computador']],mode,'mode');
+ $('#goBtn').textContent=`Começar: ${FD[pick].n}`;renderLobby();
+ $('#contBtn').hidden=!loadSave();
+ cam.z=minZ();clampCam();
+ const W=cv.clientWidth;if(W>760){cam.z=minZ()*1.15;cam.x=(SQ3*S*COLS*cam.z-W)/2-Math.min(640,W*.5)/2;clampCam()}
+ redraw();
+}
+function begin(){$('#start').hidden=true;closeModal();render();if(!NET.on)setTimeout(()=>{if(G&&!G.fac[G.player].res)techModal()},50)}
+const MUT=new Set(['end','fort','skip','found','disband','build','buy','war','peace','accept','refuse','res','foundc','sendc','stop']);
+
+function act(a,v){
+ const u=G&&selUnit(),c=G&&selCity();
+ if(G&&NET.on&&MUT.has(a)&&(!myTurn()||G.over)){toast(G.over?'A partida terminou.':`Não é a tua vez: espera por ${netName(G.cur)}.`);return}
+ switch(a){
+  case 'mode':mode=v;startScreen();break;
+  case 'ncreate':netCreate();break;
+  case 'njoin':netJoin(v);break;
+  case 'nleave':netLeave(v);break;
+  case 'nstart':netStart(v);break;
+  case 'nopen':netOpen(v);break;
+  case 'ndel':netDel(v);break;
+  case 'aiturn':if(NET.on&&NET.host&&G&&!G.over&&!myTurn()){const f=G.cur;for(const k of citiesOf(f))if(!k.build)k.build=aiBuild(k);aiTurn(f);log(`O turno de ${fname(f)} foi jogado pelo computador.`);endTurn(true)}break;
+  case 'pick':pick=v;startScreen();break;
+  case 'diff':diff=v;startScreen();break;
+  case 'dur':endless=v==='eterna';startScreen();break;
+  case 'mapo':revealOpt=v==='revelado';startScreen();break;
+  case 'reveal':if(G){G.reveal=!G.reveal;if(NET.on)NET.rev=G.reveal;updVis();toast(G.reveal?'Mapa revelado: vês tudo, incluindo as unidades dos outros povos.':'Nevoeiro de volta: só vês o que as tuas unidades e cidades veem.');render()}break;
+  case 'cont2':continueGame();break;
+  case 'look':center(+v);redraw();break;
+  case 'start':newGame(pick);begin();break;
+  case 'cont':{const d=loadSave();if(d){deser(d);begin()}break}
+  case 'close':closeModal();break;
+  case 'zin':zoomAt(1.25);break;
+  case 'zout':zoomAt(.8);break;
+  case 'home':if(G){const k=citiesOf(G.player)[0];if(k)center(k.t);redraw()}break;
+  case 'end':closeModal();endTurn();break;
+  case 'tech':techModal();break;
+  case 'diplo':diploModal();break;
+  case 'menu':menuModal();break;
+  case 'help':helpModal();break;
+  case 'advoff':advOff=true;try{localStorage.setItem('lusitania-adv','off')}catch(e){}render();break;
+  case 'advon':advOff=false;try{localStorage.setItem('lusitania-adv','on')}catch(e){}render();break;
+  case 'foundc':{const k=G.units.find(x=>x.id===+v);if(k){found(k);updVis();nextUnit();render()}break}
+  case 'sendc':{const k=G.units.find(x=>x.id===+v);if(k){k.go=findSite(k);if(k.go>=0){center(k.go);doOrders(k);updVis();toast('Os colonos vão a caminho. Quando chegarem, carrega em Fundar cidade.')}render()}break}
+  case 'selu':{const k=G.units.find(x=>x.id===+v);if(k){sel={k:'u',id:k.id};center(k.t);render()}break}
+  case 'nextu':sel=null;nextUnit();{const k=selUnit();if(k)center(k.t)}render();break;
+  case 'show':center(+v);sel={k:'c',id:CAT[+v]?CAT[+v].id:0};render();break;
+  case 'res':G.fac[G.player].res=v;closeModal();render();break;
+  case 'fort':if(u){u.fort=true;u.go=-1;nextUnit(u);render()}break;
+  case 'skip':if(u){nextUnit(u);if(selUnit()===u)sel=null;render()}break;
+  case 'stop':if(u){u.go=-1;render()}break;
+  case 'found':if(u&&u.type==='colono'){found(u);updVis();render()}break;
+  case 'disband':if(u){kill(u);updVis();nextUnit();render()}break;
+  case 'desel':sel=null;render();break;
+  case 'selcity':{const k=G.cities.find(x=>x.id===+v);if(k){sel={k:'c',id:k.id};center(k.t);render()}break}
+  case 'build':if(c){const[k,id]=v.split(':');const b={k,id};if(!(c.build&&c.build.k===k&&c.build.id===id)){if(c.build&&c.build.k!==k)c.prod=Math.floor(c.prod*.5);c.build=b}render()}break;
+  case 'buy':if(c&&c.build){const cost=buildCost(c.own,c.build),need=(cost-c.prod)*2;if(need>0&&need<=G.fac[c.own].gold){G.fac[c.own].gold-=need;c.prod=cost;toast('Pago. Fica pronto no fim do turno.');render()}}break;
+  case 'war':G.war[key(G.player,v)]=G.turn;log(`Declaraste guerra a ${fname(v)}.`);if(v==='pap')excom(G.player);diploModal();render();break;
+  case 'peace':if(isH(v)){const s=G.player+'>'+v;if(!G.props.includes(s))G.props.push(s);toast(`Proposta de paz enviada a ${netName(v)}: vai vê-la no seu turno.`);diploModal();break}{const k=key(G.player,v),wt=G.turn-(G.war[k]||0),ok=power(v)<power(G.player)*(v==='pap'?1.6:1.0)||(wt>(v==='pap'?4:12)&&R()<.5);if(ok){delete G.war[k];log(`Paz assinada com ${fname(v)}.`);toast(`${fname(v)} aceita a paz.`)}else toast(`${fname(v)} recusa a paz.`);diploModal();render();break}
+  case 'accept':delete G.war[key(G.player,v)];G.props=G.props.filter(s=>s!==v+'>'+G.player&&s!==G.player+'>'+v);log(`Paz assinada com ${fname(v)}.`);showNews();render();break;
+  case 'refuse':G.props=G.props.filter(s=>s!==v+'>'+G.player);showNews();break;
+  case 'save':try{localStorage.setItem(SAVEK,JSON.stringify(ser()));toast('Jogo guardado.')}catch(e){toast('Este navegador não deixa guardar.')}break;
+  case 'load':{const d=loadSave();if(d){deser(d);closeModal();render();toast('Jogo carregado.')}else toast('Não há jogo guardado.');break}
+  case 'new':if(NET.on){netClose();mode='online'}G=null;sel=null;closeModal();startScreen();break;
+ }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+function tileAt(px,py){const wx=(px+cam.x)/cam.z,wy=(py+cam.y)/cam.z,r=Math.round((wy-S)/(1.5*S));let b=-1,bd=1e9;for(let rr=r-1;rr<=r+1;rr++){if(rr<0||rr>=ROWS)continue;const c=Math.round((wx-SQ3*S/2)/(SQ3*S)-.5*(rr&1));for(let cc=c-1;cc<=c+1;cc++){if(cc<0||cc>=COLS)continue;const t=T[rr*COLS+cc],d=(t.x-wx)**2+(t.y-wy)**2;if(d<bd){bd=d;b=t.i}}}return b}
+function clickTile(i){
+ if(!G||G.over==='lose'||i<0)return;
+ const su=selUnit(),ou=VIS[i]?OCC[i]:null;
+ if(myTurn()&&!G.over&&su&&su.own===G.player&&i!==su.t&&!(ou&&ou.own===G.player)){
+  if(hd(su.t,i)===1&&isMil(su)&&su.mv>0&&ou&&atWar(su.own,ou.own)&&isMil(ou)){const{ed,ea}=preview(su,i);if(ea>=su.hp&&ed<ou.hp&&pendAtk!==i){pendAtk=i;toast(`Arriscado: a tua unidade pode morrer (perde ~${ea}, tem ${su.hp}). Clica outra vez para atacar.`);return}}
+  pendAtk=-1;
+  if(su.mv<=0){su.go=i;toast('Sem movimento: a ordem segue no próximo turno.');render();return}
+  su.go=i;su.fort=false;doOrders(su);updVis();
+  if(!G.units.includes(su)||su.mv<=0)nextUnit(su);render();return;
+ }
+ const u=OCC[i],c=CAT[i];
+ if(su&&i===su.t){sel=c&&c.own===G.player?{k:'c',id:c.id}:null}
+ else if(u&&VIS[i])sel={k:'u',id:u.id};
+ else if(c&&isSeen(i))sel={k:'c',id:c.id};
+ else sel=null;
+ render();
+}
+function hint(i){
+ const h=$('#hint');if(!G||i<0||!isSeen(i)){h.textContent='';return}
+ const t=T[i],y=YLD[t.ter],o=OWN[i],su=selUnit();let s=`${TERN[t.ter]}`;
+ if(t.ter!==DEEP)s+=` · ${y[0]} comida, ${y[1]} produção, ${y[2]} ouro`;
+ if(o)s+=` · território de ${fname(o)}`;
+ const e=VIS[i]?OCC[i]:null,c=CAT[i];
+ if(e)s+=` · ${ut(e).n} (${fname(e.own)}, ${e.hp}/10)`;
+ const rl=relAt(i);if(rl)s+=` · relíquia: ${rl.n} (leva uma unidade até aqui: +2 ouro e +1 ciência por turno)`;
+ if(su&&su.own===G.player&&hd(su.t,i)===1&&isMil(su)&&((e&&e.own!==su.own)||(!e&&c&&c.own!==su.own))){const o2=e?e.own:c.own;if(!atWar(su.own,o2))s+=' · em paz';else if(e&&isMil(e)){const{ed,ea}=preview(su,i);s+=` · atacar: inimigo perde ~${ed} de ${e.hp}, tu perdes ~${ea} de ${su.hp}${ed>=e.hp?' (destróis a unidade)':ea>=su.hp?' (arriscado)':''}`}else s+=c&&!e?' · entrar e conquistar a cidade':' · capturar'}
+ if(su&&su.own===G.player&&i!==su.t&&!(e&&e.own===G.player)&&!(hd(su.t,i)===1&&(e||(c&&c.own!==su.own)))){const p=findPath(su,i);if(p&&p.length){const n=pathTurns(su,p);s+=n===0?' · clica para mover já':` · chega em ${n+1} turnos`}else if(t.ter!==DEEP)s+=' · inacessível'}
+ h.textContent=s;
+}
+function pathTurns(u,p){let mv=u.mv,turn=0;for(const j of p){if(mv<=0){turn++;mv=ut(u).m}mv-=enterCost(u.own,j)}return turn}
+function reach(u){const f=u.own,best=new Map([[u.t,u.mv]]),q=[u.t];
+ while(q.length){const a=q.shift(),m=best.get(a);if(m<=0)continue;
+  for(const[,j]of NB[a]){const c=enterCost(f,j);if(c===Infinity||OCC[j])continue;const ct=CAT[j];if(ct&&ct.own!==f)continue;const r=Math.max(0,m-c);if(!best.has(j)||best.get(j)<r){best.set(j,r);q.push(j)}}}
+ best.delete(u.t);return best}
+function goalCity(){const P=G.player,mine=citiesOf(P);if(!mine.length)return null;let b=null,bd=1e9;
+ for(const c of G.cities){if(c.own===P||!isSeen(c.t)||!atWar(P,c.own))continue;for(const m of mine){const d=hd(m.t,c.t)+(c.own==='ind'?0:3);if(d<bd){bd=d;b=c}}}return b}
+function advice(){
+ if(NET.on&&!myTurn())return{t:`Vez de <b>${esc(netName(G.cur))}</b> (${esc(fname(G.cur))}). Podes explorar o mapa; ele atualiza-se sozinho quando o turno terminar.${NET.host?' Se esse jogador não puder jogar, o computador pode jogar este turno por ele.':''}`,a:NET.host?'aiturn':'',v:'',l:'Jogar este turno pelo computador'};
+ const P=G.player,cs=citiesOf(P),us=unitsOf(P);
+ const col=us.find(u=>u.type==='colono'&&u.mv>0&&u.go<0);
+ if(col){if(siteOk(col.t,P))return{t:'Os teus <b>colonos</b> (ficha com uma casa) estão num bom local. Funda aqui uma nova cidade.',a:'foundc',v:col.id,l:'Fundar cidade aqui'};
+  const st=findSite(col);if(st>=0)return{t:`Os teus <b>colonos</b> (ficha com uma casa) estão perto demais de outra cidade (é preciso pelo menos 3 casas de distância). Há um bom local a ${hd(col.t,st)} casas.`,a:'sendc',v:col.id,l:'Enviar para lá'};}
+ const idle=cs.find(c=>!c.build);
+ if(idle)return{t:`<b>${esc(idle.name)}</b> não está a produzir nada. Abre a cidade e escolhe uma unidade ou um edifício na lista.`,a:'selcity',v:idle.id,l:'Abrir '+idle.name};
+ if(!G.fac[P].res&&TECH.some(t=>canRes(P,t.id)))return{t:'Nenhuma tecnologia em investigação. Escolhe uma: desbloqueia unidades e edifícios.',a:'tech',l:'Escolher tecnologia'};
+ const w=waiting();
+ if(w.length)return{t:`<b>${w.length}</b> unidade${w.length>1?'s':''} à espera de ordens (ponto branco na ficha). Com uma selecionada, clica numa casa <b>iluminada</b> para mover, numa casa com <b>contorno vermelho</b> para atacar, ou carrega em <b>Fortificar</b>.`,a:'nextu',l:'Próxima unidade'};
+ if(G.relics&&G.relics.length){let rb=null,rd=1e9;for(const r of G.relics){if(!isSeen(r.t))continue;for(const m of us){const d=hd(m.t,r.t);if(d<rd){rd=d;rb=r}}}
+  if(rb&&rd<=8)return{t:`Tudo pronto: carrega em <b>Terminar turno</b> (Enter). Há uma <b>relíquia</b> (losango dourado) a ${rd} casa${rd>1?'s':''} de uma unidade tua: ${esc(rb.n)}. Leva lá uma unidade para a recolher.`,a:'look',v:rb.t,l:'Ver relíquia'}}
+ const g=goalCity();
+ return{t:`Tudo pronto: carrega em <b>Terminar turno</b> (Enter).${g?` Próximo objetivo: conquistar <b>${esc(g.name)}</b>. Junta 2 ou 3 unidades de ataque ao lado e ataca primeiro com as mais fortes: cada ataque enfraquece o defensor.`:''}`,a:g?'show':'',v:g?g.t:'',l:'Ver objetivo'};
+}
+function renderAdv(){const el=$('#adv');if(!G||G.over){el.innerHTML='';return}
+ if(advOff){el.innerHTML='<button class="mini" data-a="advon">Mostrar guia</button>';return}
+ const a=advice();el.innerHTML=`<div class="box"><span class="t">${a.t}</span>${a.a?`<button class="btn" data-a="${a.a}" data-v="${a.v}">${esc(a.l)}</button>`:''}<button class="lk" data-a="advoff">Esconder</button></div>`}
+function helpModal(){
+ modal(`<h2>Como se joga</h2>
+ <p><b>Objetivo:</b> controlar 40% de todas as cidades do mapa (pelo menos 15), ou ter a maior pontuação no ano 1143. Cada turno são 5 anos.${G&&G.endless?` Nesta partida a Idade das Trevas não acaba: não há data final${G.noWin?'':`, e também vences ao reunir ${RELWIN} relíquias`}.`:''}</p>
+ <p><b>Relíquias</b> (só na Idade das Trevas sem fim): losangos dourados no mapa. Leva qualquer unidade até lá para a recolher: cada relíquia dá +2 ouro, +1 ciência por turno e pontos. Quem conquista uma capital leva metade das relíquias desse povo.</p>
+ <p><b>Santa Sé:</b> o Papa, em Roma, não declara guerras. De 50 em 50 anos abençoa o povo cristão em paz com ele que mais relíquias tiver (ouro e uma unidade). Quem ataca a Santa Sé é excomungado e outros reinos cristãos podem declarar-lhe guerra.</p>
+ <p><b>Revelar mapa</b> (botão no topo ou tecla M): mostra todo o mapa e as unidades de todos; carrega outra vez para voltar ao nevoeiro.</p>
+ <h3 class="cz" style="margin-top:14px">Em cada turno</h3>
+ <ol><li><b>Cidades:</b> cada cidade produz uma coisa de cada vez. Clica numa cidade (ou na lista do painel) e escolhe uma unidade ou edifício.</li>
+ <li><b>Unidades:</b> seleciona uma unidade; as casas iluminadas são onde ela chega neste turno. Clica num destino para mover (destinos longe seguem nos turnos seguintes).</li>
+ <li><b>Atacar:</b> as casas com contorno vermelho têm inimigos atacáveis. Passa o rato por cima para ver o dano previsto. Cada ataque tira vida aos dois lados; uma unidade só morre quando chega a 0, por isso ataca várias vezes ou com várias unidades. Unidades paradas recuperam vida, mais depressa dentro das tuas cidades. Uma cidade sem defensor é conquistada ao entrar nela.</li>
+ <li><b>Terminar turno</b> (Enter): as cidades crescem, produzem, e os outros povos jogam.</li></ol>
+ <p>O guia no topo do mapa diz sempre o próximo passo.</p>
+ <h3 class="cz" style="margin-top:14px">Símbolos no mapa</h3>
+ <div class="leg">
+ <span><i style="background:${FD[G?G.player:'por'].col}"></i></span><span>Ficha redonda: uma unidade, na cor do seu povo. O desenho indica o tipo (casa = colonos, lança, arco, ferradura = cavalaria, escudo = legionários, roda = onagro).</span>
+ <span><i style="background:#fff;width:12px;height:12px"></i></span><span>Ponto branco na ficha: a unidade ainda espera ordens neste turno.</span>
+ <span><i style="background:transparent;border-color:#f1e6cc;border-top-color:transparent"></i></span><span>Arco claro por baixo da ficha: unidade fortificada (+25% defesa).</span>
+ <span><i style="border-radius:3px;background:#a49d90"></i></span><span>Edifício com ameias: cidade. O número é a população; contorno claro = muralhas; ponto claro = capital. Cinzento = cidade romanizada independente.</span>
+ <span><i style="border-radius:3px;background:transparent;border-color:#ff4b3e"></i></span><span>Contorno vermelho: inimigo que a unidade selecionada pode atacar.</span>
+ <span><i style="border-radius:2px;background:#f4c542;transform:rotate(45deg) scale(.8)"></i></span><span>Losango dourado com cruz: relíquia sagrada por recolher.</span>
+ </div>
+ <h3 class="cz" style="margin-top:14px">Dicas</h3>
+ <ul><li>As cidades crescem com comida; prados e costa dão comida, colinas e florestas produção.</li>
+ <li>Colinas, florestas e montanhas dão bónus de defesa. Fortifica as unidades que guardam fronteiras.</li>
+ <li>Deixa sempre uma unidade dentro de cada cidade: uma cidade vazia é conquistada sem combate.</li>
+ <li>Para atravessar o mar perto da costa precisas de Navegação; para o mar alto (Açores, Madeira) precisas de Cartografia.</li></ul>
+ <p class="sub">Teclas: Enter termina o turno, Espaço salta a unidade, F fortifica, B funda cidade, Esc cancela a seleção, setas e +/− movem e aproximam o mapa.</p>`);
+}
+/* pan, zoom, pinch */
+const ptr=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===1)drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false};else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null}});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+ if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.z*d/pinch.d/cam.z,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(drag.moved){cam.x=drag.cx-dx;cam.y=drag.cy-dy;clampCam();redraw()}return}
+ const i=tileAt(e.clientX-r.left,e.clientY-r.top);if(i!==hover){hover=i;hint(i);if(selUnit())redraw()}});
+cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&!drag.moved&&e.button===0)clickTile(tileAt(e.clientX-r.left,e.clientY-r.top));drag=null});
+cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=null;pinch=null});
+cv.addEventListener('pointerleave',()=>{hover=-1;hint(-1);redraw()});
+function zoomAt(f,px,py){const W=cv.clientWidth,H=cv.clientHeight;px=px??W/2;py=py??H/2;const wx=(px+cam.x)/cam.z,wy=(py+cam.y)/cam.z;cam.z*=f;clampCam();cam.x=wx*cam.z-px;cam.y=wy*cam.z-py;clampCam();redraw()}
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.addEventListener('keydown',e=>{
+ if(!G||!$('#start').hidden||e.target.closest('input,textarea'))return;
+ if(!$('#modal').hidden){if(e.key==='Escape')closeModal();return}
+ const k=e.key;const pan=(dx,dy)=>{cam.x+=dx;cam.y+=dy;clampCam();redraw()};
+ if(k==='Enter'){e.preventDefault();endTurn()}
+ else if(k===' '){e.preventDefault();act('skip')}
+ else if(k==='f'||k==='F')act('fort');
+ else if(k==='b'||k==='B')act('found');
+ else if(k==='m'||k==='M')act('reveal');
+ else if(k==='Escape'){sel=null;render()}
+ else if(k==='ArrowLeft')pan(-80,0);else if(k==='ArrowRight')pan(80,0);else if(k==='ArrowUp')pan(0,-80);else if(k==='ArrowDown')pan(0,80);
+ else if(k==='+'||k==='=')zoomAt(1.2);else if(k==='-')zoomAt(1/1.2);
+});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>redraw());
+
+/* ---------- boot ---------- */
+window.claude?.hot?.snapshot?.(()=>G&&!NET.on?{g:ser()}:{});
+const boot=d=>{resize();if(d&&d.g){try{deser(d.g);begin();return}catch(e){}}startScreen()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+netInit();
+window.__lus={NET,netInit,newGame:(id,hs)=>newGame(id,hs),endTurn,continueGame,checkEnd,setOpt:(e,r)=>{endless=e;revealOpt=r},ser:()=>ser(),deser:d=>deser(d),get G(){return G},T,aiTurn,PLAY,ui:{clickTile,hint,helpModal,draw,advice,reach,act,nextUnit,selUnit}};
+}
+</script>
+</body>
+</html>
